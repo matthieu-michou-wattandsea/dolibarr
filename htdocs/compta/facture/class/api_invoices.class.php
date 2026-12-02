@@ -1946,7 +1946,7 @@ class Invoices extends DolibarrApi
 	 * @param string  $chqbank             {@from body}  Issuer bank name (optional)
 	 * @param string  $ref_ext             {@from body}  External reference (optional)
 	 * @param bool    $accepthigherpayment {@from body}  Accept higher payments that it remains to be paid (optional)
-	 * @param float   $bankamoun           {@from body}  Bank amount (optional, >= sum of allocations)
+	 * @param float   $bankamount          {@from body}  Bank amount (optional, >= sum of allocations)
 	 *
 	 * @url     POST /paymentsdistributed
 	 *
@@ -1959,6 +1959,8 @@ class Invoices extends DolibarrApi
 	 */
 	public function addPaymentDistributed($arrayofamounts, $datepaye, $paymentid, $closepaidinvoices, $accountid, $num_payment = '', $comment = '', $chqemetteur = '', $chqbank = '', $ref_ext = '', $accepthigherpayment = false, $bankamount = null)
 	{
+		global $conf;
+
 		require_once DOL_DOCUMENT_ROOT.'/compta/paiement/class/paiement.class.php';
 
 		if (!DolibarrApiAccess::$user->hasRight('facture', 'paiement')) {
@@ -2068,17 +2070,30 @@ class Invoices extends DolibarrApi
 			foreach ($amounts as $v) {
 				$sumalloc += (float) $v;
 			}
+			if ($bankamount * $sumalloc < 0) {
+				$this->db->rollback();
+				throw new RestException(400, 'Bank amount ('.$bankamount.') and allocated ('.$sumalloc.') must have the same sign');
+			}
 			if (abs($bankamount) + 0.005 < abs($sumalloc)) {
 				$this->db->rollback();
 				throw new RestException(400, 'Bank amount ('.$bankamount.') is lower than allocated ('.$sumalloc.')');
 			}
 			if (abs($bankamount - $sumalloc) >= 0.005) {
-				$resql = $this->db->query("UPDATE ".MAIN_DB_PREFIX."paiement SET amount = ".((float) $bankamount)." WHERE rowid = ".((int) $payment_id));
+				// Same currency : multicurrency_amount must follow, otherwise addPaymentToBank refuses (amount != multicurrency_amount)
+				$samecurrency = (empty($paymentobj->multicurrency_currency) || $paymentobj->multicurrency_currency == $conf->currency);
+				$sqlupd = "UPDATE ".MAIN_DB_PREFIX."paiement SET amount = ".((float) $bankamount);
+				if ($samecurrency) {
+					$sqlupd .= ", multicurrency_amount = ".((float) $bankamount);
+				}
+				$resql = $this->db->query($sqlupd." WHERE rowid = ".((int) $payment_id));
 				if (!$resql) {
 					$this->db->rollback();
 					throw new RestException(500, $this->db->lasterror());
 				}
 				$paymentobj->amount = $bankamount;
+				if ($samecurrency) {
+					$paymentobj->multicurrency_amount = $bankamount;
+				}
 			}
 		}
 		if (isModEnabled("bank")) {

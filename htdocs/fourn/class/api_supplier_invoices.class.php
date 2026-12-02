@@ -634,6 +634,8 @@ class SupplierInvoices extends DolibarrApi
 	 */
 	public function addPaymentDistributed($arrayofamounts, $datepaye, $payment_mode_id, $closepaidinvoices, $accountid, $num_payment = '', $comment = '', $chqemetteur = '', $chqbank = '', $ref_ext = '', $accepthigherpayment = false, $bankamount = null)
 	{
+		global $conf;
+
 		require_once DOL_DOCUMENT_ROOT.'/fourn/class/paiementfourn.class.php';
 
 		if (!DolibarrApiAccess::$user->hasRight("fournisseur", "facture", "creer")) {
@@ -741,17 +743,30 @@ class SupplierInvoices extends DolibarrApi
 			foreach ($amounts as $v) {
 				$sumalloc += (float) $v;
 			}
+			if ($bankamount * $sumalloc < 0) {
+				$this->db->rollback();
+				throw new RestException(400, 'Bank amount ('.$bankamount.') and allocated ('.$sumalloc.') must have the same sign');
+			}
 			if (abs($bankamount) + 0.005 < abs($sumalloc)) {
 				$this->db->rollback();
 				throw new RestException(400, 'Bank amount ('.$bankamount.') is lower than allocated ('.$sumalloc.')');
 			}
 			if (abs($bankamount - $sumalloc) >= 0.005) {
-				$resql = $this->db->query("UPDATE ".MAIN_DB_PREFIX."paiementfourn SET amount = ".((float) $bankamount)." WHERE rowid = ".((int) $paiement_id));
+				// Same currency : multicurrency_amount must follow, otherwise addPaymentToBank refuses (amount != multicurrency_amount)
+				$samecurrency = (empty($this->invoice->multicurrency_code) || $this->invoice->multicurrency_code == $conf->currency);
+				$sqlupd = "UPDATE ".MAIN_DB_PREFIX."paiementfourn SET amount = ".((float) $bankamount);
+				if ($samecurrency) {
+					$sqlupd .= ", multicurrency_amount = ".((float) $bankamount);
+				}
+				$resql = $this->db->query($sqlupd." WHERE rowid = ".((int) $paiement_id));
 				if (!$resql) {
 					$this->db->rollback();
 					throw new RestException(500, $this->db->lasterror());
 				}
 				$paiement->amount = $bankamount;
+				if ($samecurrency) {
+					$paiement->multicurrency_amount = $bankamount;
+				}
 			}
 		}
 		if (isModEnabled("bank")) {

@@ -469,13 +469,20 @@ class VatPayments extends DolibarrApi
 			$payment->note = $request_data['note'];
 		}
 
+		$this->db->begin();
 		if ($payment->create(DolibarrApiAccess::$user) < 0) {
+			$this->db->rollback();
 			throw new RestException(500, 'Error when creating VAT payment', array_merge(array($payment->error), $payment->errors));
 		}
 
 		if (isModEnabled("bank") && !empty($request_data['accountid'])) {
-			$payment->addPaymentToBank(DolibarrApiAccess::$user, 'payment_vat', '(VATPayment)', (int) $request_data['accountid'], '', '');
+			// Without this check, a failure leaves a VAT payment with no bank line
+			if ($payment->addPaymentToBank(DolibarrApiAccess::$user, 'payment_vat', '(VATPayment)', (int) $request_data['accountid'], '', '') <= 0) {
+				$this->db->rollback();
+				throw new RestException(500, 'Error when adding VAT payment to bank: '.$payment->error);
+			}
 		}
+		$this->db->commit();
 
 		return $payment->id;
 	}
