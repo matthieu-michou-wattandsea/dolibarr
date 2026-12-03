@@ -1988,6 +1988,8 @@ class Invoices extends DolibarrApi
 
 		$amounts = array();
 		$multicurrency_amounts = array();
+		$multicurrency_codes = array();
+		$multicurrency_txs = array();
 
 		// Loop on each invoice to pay
 		foreach ($arrayofamounts as $id => $amountarray) {
@@ -2034,6 +2036,10 @@ class Invoices extends DolibarrApi
 				$amount = (float) price2num(-1 * abs((float) $amount), 'MT');
 			}
 
+			// Currency and rate of the invoice, expected by Paiement::create for a payment in the invoice currency
+			$multicurrency_codes[$id] = $this->invoice->multicurrency_code;
+			$multicurrency_txs[$id] = $this->invoice->multicurrency_tx;
+
 			if ($is_multicurrency) {
 				$amounts[$id] = null;
 				// Multicurrency
@@ -2054,6 +2060,8 @@ class Invoices extends DolibarrApi
 		}
 		$paymentobj->amounts      = $amounts; // Array with all payments dispatching with invoice id
 		$paymentobj->multicurrency_amounts = $multicurrency_amounts; // Array with all payments dispatching
+		$paymentobj->multicurrency_code = $multicurrency_codes;
+		$paymentobj->multicurrency_tx = $multicurrency_txs;
 		$paymentobj->paiementid   = $paymentid;
 		$paymentobj->paiementcode = (string) dol_getIdFromCode($this->db, (string) $paymentid, 'c_paiement', 'id', 'code', 1);
 		$paymentobj->num_payment  = $num_payment;
@@ -2064,12 +2072,23 @@ class Invoices extends DolibarrApi
 			$this->db->rollback();
 			throw new RestException(400, 'Payment error : '.$paymentobj->errorsToString());
 		}
+		// Amounts of the payment as recorded (company currency and invoice currency), rounded to the cent
+		$resql = $this->db->query("SELECT amount, multicurrency_amount FROM ".MAIN_DB_PREFIX."paiement WHERE rowid = ".((int) $payment_id));
+		$obj = $resql ? $this->db->fetch_object($resql) : null;
+		if (!$obj) {
+			$this->db->rollback();
+			throw new RestException(500, $this->db->lasterror());
+		}
+		$payamount = (float) price2num($obj->amount, 'MT');
+		$paymcamount = (float) price2num($obj->multicurrency_amount, 'MT');
+		// $bankamount is in the currency of the bank account (fork) : foreign currency for a foreign currency account
+		require_once DOL_DOCUMENT_ROOT.'/compta/bank/class/account.class.php';
+		$bankacc = new Account($this->db);
+		$bankacc->fetch((int) $accountid);
+		$foreignbank = (!empty($bankacc->currency_code) && $bankacc->currency_code != $conf->currency);
 		if ($bankamount !== null && $bankamount !== '') {
 			$bankamount = (float) price2num($bankamount, 'MT');
-			$sumalloc = 0.0;
-			foreach ($amounts as $v) {
-				$sumalloc += (float) $v;
-			}
+			$sumalloc = $foreignbank ? $paymcamount : $payamount;
 			if ($bankamount * $sumalloc < 0) {
 				$this->db->rollback();
 				throw new RestException(400, 'Bank amount ('.$bankamount.') and allocated ('.$sumalloc.') must have the same sign');
@@ -2079,23 +2098,26 @@ class Invoices extends DolibarrApi
 				throw new RestException(400, 'Bank amount ('.$bankamount.') is lower than allocated ('.$sumalloc.')');
 			}
 			if (abs($bankamount - $sumalloc) >= 0.005) {
-				// Same currency : multicurrency_amount must follow, otherwise addPaymentToBank refuses (amount != multicurrency_amount)
-				$samecurrency = (empty($paymentobj->multicurrency_currency) || $paymentobj->multicurrency_currency == $conf->currency);
-				$sqlupd = "UPDATE ".MAIN_DB_PREFIX."paiement SET amount = ".((float) $bankamount);
-				if ($samecurrency) {
-					$sqlupd .= ", multicurrency_amount = ".((float) $bankamount);
-				}
-				$resql = $this->db->query($sqlupd." WHERE rowid = ".((int) $payment_id));
-				if (!$resql) {
-					$this->db->rollback();
-					throw new RestException(500, $this->db->lasterror());
-				}
-				$paymentobj->amount = $bankamount;
-				if ($samecurrency) {
-					$paymentobj->multicurrency_amount = $bankamount;
+				// Overpayment : the other currency follows the rate of the payment (same amount if same currency)
+				$rate = ($payamount != 0 && $paymcamount != 0) ? $paymcamount / $payamount : 1;
+				if ($foreignbank) {
+					$paymcamount = $bankamount;
+					$payamount = (float) price2num($bankamount / $rate, 'MT');
+				} else {
+					$payamount = $bankamount;
+					$paymcamount = (float) price2num($bankamount * $rate, 'MT');
 				}
 			}
 		}
+		if ($payamount != (float) $obj->amount || $paymcamount != (float) $obj->multicurrency_amount) {
+			$resql = $this->db->query("UPDATE ".MAIN_DB_PREFIX."paiement SET amount = ".((float) $payamount).", multicurrency_amount = ".((float) $paymcamount)." WHERE rowid = ".((int) $payment_id));
+			if (!$resql) {
+				$this->db->rollback();
+				throw new RestException(500, $this->db->lasterror());
+			}
+		}
+		$paymentobj->amount = $payamount;
+		$paymentobj->multicurrency_amount = $paymcamount;
 		if (isModEnabled("bank")) {
 			$label = '(CustomerInvoicePayment)';
 			if ($paymentobj->paiementcode == 'CHQ' && empty($chqemetteur)) {
