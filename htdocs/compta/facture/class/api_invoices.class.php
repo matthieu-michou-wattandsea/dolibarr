@@ -1430,6 +1430,62 @@ class Invoices extends DolibarrApi
 	}
 
 	/**
+	 * Sets an invoice as abandoned (canceled), with no payment on it
+	 *
+	 * Fork Watt & Sea : PUT {id} ne permet plus de changer le statut. Sert à « valider puis abandonner »
+	 * les factures annulées dans l'ERP d'origine, sans trou de numérotation.
+	 *
+	 * @param   int		$id            Invoice ID
+	 * @param   string	$close_code    Close code (abandon, replaced, badcustomer...)
+	 * @param   string	$close_note    Close note
+	 * @return	Object				   Object with cleaned properties
+	 *
+	 * @url POST    {id}/settoabandoned
+	 *
+	 * @throws RestException 304
+	 * @throws RestException 400
+	 * @throws RestException 403
+	 * @throws RestException 404
+	 * @throws RestException 500 System error
+	 */
+	public function settoabandoned($id, $close_code = '', $close_note = '')
+	{
+		if (!DolibarrApiAccess::$user->hasRight('facture', 'creer')) {
+			throw new RestException(403);
+		}
+		$result = $this->invoice->fetch($id);
+		if (!$result) {
+			throw new RestException(404, 'Invoice not found');
+		}
+
+		if (!DolibarrApi::_checkAccessToResource('facture', $this->invoice->id)) {
+			throw new RestException(403, 'Access not allowed for login '.DolibarrApiAccess::$user->login);
+		}
+
+		if ($this->invoice->status == Facture::STATUS_ABANDONED) {
+			throw new RestException(304, 'Invoice already abandoned');
+		}
+		if ($this->invoice->status != Facture::STATUS_VALIDATED || $this->invoice->paye) {
+			throw new RestException(400, 'Invoice must be validated and unpaid');
+		}
+		if ($this->invoice->getSommePaiement() != 0) {
+			throw new RestException(400, 'Invoice has payments');
+		}
+
+		$result = $this->invoice->setCanceled(DolibarrApiAccess::$user, $close_code, $close_note);
+		if ($result < 0) {
+			throw new RestException(500, 'Error : '.$this->invoice->errorsToString());
+		}
+
+		$result = $this->invoice->fetch($id);
+		if (!$result) {
+			throw new RestException(404, 'Invoice not found');
+		}
+
+		return $this->_cleanObjectDatas($this->invoice);
+	}
+
+	/**
 	 * Get discount from invoice
 	 *
 	 * @since	13.0.0	Initial implementation
