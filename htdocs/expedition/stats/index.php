@@ -62,13 +62,14 @@ if ($reshook < 0) {
 	setEventMessages($hookmanager->error, $hookmanager->errors, 'errors');
 }
 
-$nowyear = (int) dol_print_date(dol_now(), "%Y");
+$startmonth = Stats::getStartMonth();	// 1 = calendar years, else fiscal years (GRAPH_USE_FISCAL_YEAR and SOCIETE_FISCAL_MONTH_START)
+$nowyear = Stats::getYearOfDate(dol_now('gmt'), $startmonth);
 $year = GETPOSTINT('year') > 0 ? GETPOSTINT('year') : $nowyear;
 $startyear = $year - (!getDolGlobalInt('MAIN_STATS_GRAPHS_SHOW_N_YEARS') ? 2 : max(1, min(10, getDolGlobalInt('MAIN_STATS_GRAPHS_SHOW_N_YEARS'))));
 $endyear = $year;
 
 // Load translation files required by the page
-$langs->loadLangs(array('sendings', 'other', 'companies'));
+$langs->loadLangs(array('sendings', 'other', 'companies', 'compta'));
 
 // Security check
 if ($user->socid) {
@@ -156,7 +157,7 @@ dol_mkdir($dir);
 $stats = new ExpeditionStats($db, $socid, '', ($userid > 0 ? $userid : 0));
 
 // Build graphic number of object
-$data = $stats->getNbByMonthWithPrevYear($endyear, $startyear);
+$data = $stats->getNbByMonthWithPrevYear($endyear, $startyear, 0, 0, $startmonth);
 //var_dump($data);exit;
 // $data = array(array('Lib',val1,val2,val3),...)
 
@@ -175,7 +176,7 @@ if (!$mesg) {
 	$i = $startyear;
 	$legend = array();
 	while ($i <= $endyear) {
-		$legend[] = $i;
+		$legend[] = Stats::getYearLabel($i, $startmonth);
 		$i++;
 	}
 	$px1->SetLegend($legend);
@@ -273,15 +274,15 @@ if (! $mesg)
 
 
 // Show array
-$data = $stats->getAllByYear();
+$data = $stats->getAllByYear($startmonth);
 $arrayyears = array();
 foreach ($data as $val) {
 	if (!empty($val['year'])) {
-		$arrayyears[$val['year']] = $val['year'];
+		$arrayyears[$val['year']] = Stats::getYearLabel((int) $val['year'], $startmonth);
 	}
 }
 if (!count($arrayyears)) {
-	$arrayyears[$nowyear] = $nowyear;
+	$arrayyears[$nowyear] = Stats::getYearLabel($nowyear, $startmonth);
 }
 
 print dol_get_fiche_head($head, 'byyear', '', -1);
@@ -307,16 +308,16 @@ print img_picto('', 'user', 'class="pictofixedwidth"');
 print $form->select_dolusers($userid, 'userid', 1, null, 0, '', '', '0', 0, 0, '', 0, '', 'widthcentpercentminusx maxwidth300');
 print '</td></tr>';
 // Year
-print '<tr><td>'.$langs->trans("Year").'</td><td>';
-if (!in_array($year, $arrayyears)) {
-	$arrayyears[$year] = $year;
+print '<tr><td>'.$langs->trans($startmonth > 1 ? "FiscalPeriod" : "Year").'</td><td>';
+if (!isset($arrayyears[$year])) {
+	$arrayyears[$year] = Stats::getYearLabel($year, $startmonth);
 }
-if (!in_array($nowyear, $arrayyears)) {
-	$arrayyears[$nowyear] = $nowyear;
+if (!isset($arrayyears[$nowyear])) {
+	$arrayyears[$nowyear] = Stats::getYearLabel($nowyear, $startmonth);
 }
 arsort($arrayyears);
 print img_picto('', 'calendar', 'class="pictofixedwidth"');
-print $form->selectarray('year', $arrayyears, $year, 0, 0, 0, '', 0, 0, 0, '', 'width75');
+print $form->selectarray('year', $arrayyears, $year, 0, 0, 0, '', 0, 0, 0, '', ($startmonth > 1 ? 'width100' : 'width75'));
 print '</td></tr>';
 print '<tr><td class="center" colspan="2"><input type="submit" name="submit" class="button small" value="'.$langs->trans("Refresh").'"></td></tr>';
 print '</table>';
@@ -327,7 +328,7 @@ print '<br><br>';
 print '<div class="div-table-responsive-no-min">';
 print '<table class="noborder centpercent">';
 print '<tr class="liste_titre" height="24">';
-print '<td class="center">'.$langs->trans("Year").'</td>';
+print '<td class="center">'.$langs->trans($startmonth > 1 ? "FiscalPeriod" : "Year").'</td>';
 print '<td class="right">'.$langs->trans("NbOfSendings").'</td>';
 /*print '<td class="center">'.$langs->trans("AmountTotal").'</td>';
 print '<td class="center">'.$langs->trans("AmountAverage").'</td>';*/
@@ -347,7 +348,7 @@ foreach ($data as $val) {
 		}
 
 		print '<tr class="oddeven'.$cssline.'" height="24">';
-		print '<td class="center"><a href="'.$_SERVER["PHP_SELF"].'?year='.$oldyear.'">'.$oldyear.'</a></td>';
+		print '<td class="center"><a href="'.$_SERVER["PHP_SELF"].'?year='.$oldyear.'">'.Stats::getYearLabel($oldyear, $startmonth).'</a></td>';
 
 		print '<td class="right">0</td>';
 		/*print '<td class="right">0</td>';
@@ -358,7 +359,7 @@ foreach ($data as $val) {
 	print '<tr class="oddeven'.$cssline.'" height="24">';
 	print '<td class="center">';
 	if ($year) {
-		print '<a href="'.$_SERVER["PHP_SELF"].'?year='.$year.'">'.$year.'</a>';
+		print '<a href="'.$_SERVER["PHP_SELF"].'?year='.$year.'">'.Stats::getYearLabel((int) $year, $startmonth).'</a>';
 	} else {
 		// Technical error that should not happen
 		print 'Error: validation date of shipment is not defined. This looks strange because shipment is validated. Try to run /install/repair.php?standard=confirmed';
