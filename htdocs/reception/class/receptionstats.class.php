@@ -197,13 +197,14 @@ class ReceptionStats extends Stats
 	/**
 	 *  Return nb, total and average
 	 *
+	 *  @param	int		$startmonth		Month of the fiscal year start, 1 = January (years are then fiscal years, see Stats::getYearOfDate())
 	 *  @return array<array{year:string,nb:int,nb_diff?:float,total?:float,avg?:float,weighted?:float,total_diff?:float,avg_diff?:float,avg_weighted?:float}>    Array of values
 	 */
-	public function getAllByYear()
+	public function getAllByYear($startmonth = 1)
 	{
 		global $user;
 
-		$sql = "SELECT date_format(c.date_valid,'%Y') as year, COUNT(*) as nb, SUM(c.".$this->db->sanitize($this->field).") as total, AVG(".$this->db->sanitize($this->field).") as avg";
+		$sql = "SELECT ".$this->getSqlYear('c.date_valid', $startmonth)." as year, COUNT(*) as nb, SUM(c.".$this->db->sanitize($this->field).") as total, AVG(".$this->db->sanitize($this->field).") as avg";
 		$sql .= " FROM ".$this->db->sanitize($this->from, 0, 1, 1);
 		if (!$user->hasRight('societe', 'client', 'voir')) {
 			$sql .= ", ".MAIN_DB_PREFIX."societe_commerciaux as sc";

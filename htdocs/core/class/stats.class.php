@@ -87,6 +87,68 @@ abstract class Stats
 	public $month;
 
 	/**
+	 * Return the month the year of statistics starts with.
+	 * This is SOCIETE_FISCAL_MONTH_START when GRAPH_USE_FISCAL_YEAR is set, else 1 (January).
+	 *
+	 * @return	int<1,12>	Month of start of the year of statistics
+	 */
+	public static function getStartMonth()
+	{
+		if (!getDolGlobalString('GRAPH_USE_FISCAL_YEAR')) {
+			return 1;
+		}
+		return max(1, min(12, getDolGlobalInt('SOCIETE_FISCAL_MONTH_START', 1)));
+	}
+
+	/**
+	 * Return the year of statistics of a date.
+	 * When the fiscal year does not start in January, this is the year in which the fiscal year ends
+	 * (with $startmonth = 9, September 2025 to August 2026 is 2026), as in the graph widgets.
+	 *
+	 * @param	int		$date			Timestamp (GMT)
+	 * @param	int		$startmonth		Month of the fiscal year start, 1 = January
+	 * @return	int						Year
+	 */
+	public static function getYearOfDate($date, $startmonth = 1)
+	{
+		$year = (int) dol_print_date($date, '%Y', 'gmt');
+		if ($startmonth > 1 && (int) dol_print_date($date, '%m', 'gmt') >= $startmonth) {
+			$year++;
+		}
+		return $year;
+	}
+
+	/**
+	 * Return the label of a year of statistics: "2026", or "2025-2026" when the fiscal year does not start in January
+	 *
+	 * @param	int		$year			Year (year in which the fiscal year ends)
+	 * @param	int		$startmonth		Month of the fiscal year start, 1 = January
+	 * @return	string					Label
+	 */
+	public static function getYearLabel($year, $startmonth = 1)
+	{
+		if ($startmonth > 1) {
+			return ((int) $year - 1).'-'.((int) $year);
+		}
+		return (string) $year;
+	}
+
+	/**
+	 * Return the SQL expression giving the year of statistics of a date field
+	 *
+	 * @param	string	$field			Date field
+	 * @param	int		$startmonth		Month of the fiscal year start, 1 = January
+	 * @return	string					SQL expression
+	 */
+	protected function getSqlYear($field, $startmonth = 1)
+	{
+		if ($startmonth > 1 && $startmonth <= 12) {
+			return "(YEAR(".$field.") + CASE WHEN MONTH(".$field.") >= ".((int) $startmonth)." THEN 1 ELSE 0 END)";
+		}
+		return "date_format(".$field.", '%Y')";
+	}
+
+	/**
 	 *	@param	int		$year 			number
 	 *	@param	int 	$format 		0=Label of abscissa is a translated text, 1=Label of abscissa is month number, 2=Label of abscissa is first letter of month
 	 *	@return	array<int<0,11>,array{0:int<1,12>,1:int}>	Array of nb each month
@@ -298,9 +360,10 @@ abstract class Stats
 	 *
 	 *	@param	int		$endyear		Start year
 	 *	@param	int		$startyear		End year
+	 *	@param	int		$startmonth		month of the fiscal year start min 1 max 12 ; if 1 = january
 	 *	@return array<array<int|float>>	Array of values
 	 */
-	public function getAverageByMonthWithPrevYear($endyear, $startyear)
+	public function getAverageByMonthWithPrevYear($endyear, $startyear, $startmonth = 1)
 	{
 		if ($startyear > $endyear) {
 			return array();
@@ -310,16 +373,21 @@ abstract class Stats
 		$data = array();
 
 		$year = $startyear;
+		$sm = $startmonth - 1;
+		if ($sm != 0) {
+			$year -= 1;
+		}
 		while ($year <= $endyear) {
 			$datay[$year] = $this->getAverageByMonth($year);
 			$year++;
 		}
 
 		for ($i = 0; $i < 12; $i++) {
-			$data[$i][] = $datay[$endyear][$i][0];
+			$data[$i][] = $datay[$endyear][($i + $sm) % 12][0];
 			$year = $startyear;
 			while ($year <= $endyear) {
-				$data[$i][] = $datay[$year][$i][1];
+				// Same as getNbByMonthWithPrevYear: month ($i + $sm) % 12 of the previous year until december, then of the year
+				$data[$i][] = $datay[$year - (1 - (int) floor(($i + $sm) / 12)) + ($sm == 0 ? 1 : 0)][($i + $sm) % 12][1];
 				$year++;
 			}
 		}
