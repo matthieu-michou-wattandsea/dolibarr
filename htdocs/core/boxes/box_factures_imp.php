@@ -227,7 +227,8 @@ class box_factures_imp extends ModeleBoxes
 					// 	'text' => '<span class="opacitymedium">'.$langs->trans("NoUnpaidCustomerBills").'</span>'
 					// );
 				} else {
-					$sql = "SELECT SUM(f.total_ht) as total_ht ".$sql2;
+					// $sql2 joins the payments: one row per payment, so sum each invoice once
+					$sql = "SELECT SUM(t.total_ht) as total_ht FROM (SELECT DISTINCT f.rowid, f.total_ht ".$sql2.") as t";
 
 					$result = $this->db->query($sql);
 					$objp = $this->db->fetch_object($result);
