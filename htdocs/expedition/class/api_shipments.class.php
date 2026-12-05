@@ -287,6 +287,36 @@ class Shipments extends DolibarrApi
 				// as the shipment card builds them, with addline_batch(). Each lot is given by its stock record
 				// (fk_origin_stock, as a shipment is read back, or id_batch) and its quantity (qty or q).
 				$detail_batch = $line['detail_batch'] ?? ($line['detail'] ?? null);
+				// Fork LMB : lots donnés par leur n° et leur entrepôt, sans enregistrement de stock (reprise de
+				// l'historique, stock négatif admis) : enregistrés tels quels, comme avant le merge upstream du 04/12.
+				$lotsparnumero = (is_array($detail_batch) || is_object($detail_batch)) && count((array) $detail_batch) > 0;
+				foreach ((array) $detail_batch as $batch) {
+					$batch = (array) $batch;
+					if (!empty($batch['fk_origin_stock']) || !empty($batch['id_batch']) || !isset($batch['batch']) || (string) $batch['batch'] === '') {
+						$lotsparnumero = false;
+					}
+				}
+				if ($lotsparnumero) {
+					require_once DOL_DOCUMENT_ROOT.'/expedition/class/expeditionlinebatch.class.php';
+					$lots = array();
+					foreach ($detail_batch as $batch) {
+						$batch = (array) $batch;
+						$linebatch = new ExpeditionLineBatch($this->db);
+						$linebatch->batch = (string) $batch['batch'];
+						$linebatch->qty = (float) ($batch['qty'] ?? ($batch['q'] ?? 0));
+						$linebatch->fk_warehouse = (int) ($batch['fk_warehouse'] ?? ($line['entrepot_id'] ?? 0));
+						$linebatch->fk_origin_stock = 0;
+						if (empty($linebatch->fk_warehouse)) {
+							throw new RestException(400, "Lot ".$linebatch->batch." : entrepôt manquant");
+						}
+						$lots[] = $linebatch;
+					}
+					$shipmentline->detail_batch = $lots;
+					if (empty($shipmentline->entrepot_id)) {
+						$shipmentline->entrepot_id = $lots[0]->fk_warehouse;
+					}
+					$detail_batch = null;
+				}
 				if (is_array($detail_batch) || is_object($detail_batch)) {
 					$detail = array();
 					foreach ($detail_batch as $batch) {
