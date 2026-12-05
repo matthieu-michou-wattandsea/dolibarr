@@ -181,7 +181,7 @@ abstract class Stats
 			include_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
 		}
 
-		$newpathofdestfile = $conf->user->dir_temp.'/'.get_class($this).'_'.__FUNCTION__.'_'.(empty($this->cachefilesuffix) ? '' : $this->cachefilesuffix.'_').$langs->defaultlang.'_entity.'.$conf->entity.'_user'.$user->id.'.cache';
+		$newpathofdestfile = $conf->user->dir_temp.'/'.get_class($this).'_'.__FUNCTION__.'_'.(empty($this->cachefilesuffix) ? '' : $this->cachefilesuffix.'_').$langs->defaultlang.'_entity.'.$conf->entity.'_user'.$user->id.($startmonth > 1 ? '_startmonth'.((int) $startmonth) : '').'.cache';	// Data by fiscal year must not be read from a cache by calendar year
 		$newmask = '0644';
 
 		$nowgmt = dol_now();
@@ -283,7 +283,7 @@ abstract class Stats
 			include_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
 		}
 
-		$newpathofdestfile = $conf->user->dir_temp.'/'.get_class($this).'_'.__FUNCTION__.'_'.(empty($this->cachefilesuffix) ? '' : $this->cachefilesuffix.'_').$langs->defaultlang.'_entity.'.$conf->entity.'_user'.$user->id.'.cache';
+		$newpathofdestfile = $conf->user->dir_temp.'/'.get_class($this).'_'.__FUNCTION__.'_'.(empty($this->cachefilesuffix) ? '' : $this->cachefilesuffix.'_').$langs->defaultlang.'_entity.'.$conf->entity.'_user'.$user->id.($startmonth > 1 ? '_startmonth'.((int) $startmonth) : '').'.cache';	// Data by fiscal year must not be read from a cache by calendar year
 		$newmask = '0644';
 
 		$nowgmt = dol_now();
