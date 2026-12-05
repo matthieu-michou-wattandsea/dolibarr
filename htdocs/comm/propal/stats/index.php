@@ -77,7 +77,8 @@ if ($reshook < 0) {
 	setEventMessages($hookmanager->error, $hookmanager->errors, 'errors');
 }
 
-$nowyear = dol_print_date(dol_now('gmt'), "%Y", 'gmt');
+$startmonth = Stats::getStartMonth();	// 1 = calendar years, else fiscal years (GRAPH_USE_FISCAL_YEAR and SOCIETE_FISCAL_MONTH_START)
+$nowyear = Stats::getYearOfDate(dol_now('gmt'), $startmonth);
 $year = GETPOST('year') > 0 ? GETPOSTINT('year') : $nowyear;
 $startyear = $year - (!getDolGlobalString('MAIN_STATS_GRAPHS_SHOW_N_YEARS') ? 2 : max(1, min(10, getDolGlobalString('MAIN_STATS_GRAPHS_SHOW_N_YEARS'))));
 $endyear = $year;
@@ -102,7 +103,7 @@ $formpropal = new FormPropal($db);
 $formcompany = new FormCompany($db);
 $formother = new FormOther($db);
 
-$langs->loadLangs(array('propal', 'other', 'companies'));
+$langs->loadLangs(array('propal', 'other', 'companies', 'compta'));
 
 $picto = 'propal';
 $title = $langs->trans('Proposals');
@@ -203,7 +204,7 @@ if ($object_status != '' && $object_status >= 0) {
 }
 
 // Build graphic number of object
-$data = $stats->getNbByMonthWithPrevYear($endyear, $startyear);
+$data = $stats->getNbByMonthWithPrevYear($endyear, $startyear, 0, 0, $startmonth);
 // $data = array(array('Lib',val1,val2,val3),...)
 if ($mode == 'customer') {
 	if (is_array($select_categ_propal_id) && !empty($select_categ_propal_id)) {
@@ -233,7 +234,7 @@ if (!$mesg) {
 	$i = $startyear;
 	$legend = array();
 	while ($i <= $endyear) {
-		$legend[] = $i;
+		$legend[] = Stats::getYearLabel($i, $startmonth);
 		$i++;
 	}
 	$px1->SetLegend($legend);
@@ -251,7 +252,7 @@ if (!$mesg) {
 }
 
 // Build graphic amount of object
-$data = $stats->getAmountByMonthWithPrevYear($endyear, $startyear, 0);
+$data = $stats->getAmountByMonthWithPrevYear($endyear, $startyear, 0, 0, $startmonth);
 // $data = array(array('Lib',val1,val2,val3),...)
 
 if (!$user->hasRight('societe', 'client', 'voir')) {
@@ -269,7 +270,7 @@ if (!$mesg) {
 	$i = $startyear;
 	$legend = array();
 	while ($i <= $endyear) {
-		$legend[] = $i;
+		$legend[] = Stats::getYearLabel($i, $startmonth);
 		$i++;
 	}
 	$px2->SetLegend($legend);
@@ -286,7 +287,7 @@ if (!$mesg) {
 	$px2->draw($filenameamount, $fileurlamount);
 }
 
-$data = $stats->getAverageByMonthWithPrevYear($endyear, $startyear);
+$data = $stats->getAverageByMonthWithPrevYear($endyear, $startyear, $startmonth);
 
 $fileurl_avg = '';
 if (!$user->hasRight('societe', 'client', 'voir')) {
@@ -314,7 +315,7 @@ if (!$mesg) {
 	$i = $startyear;
 	$legend = array();
 	while ($i <= $endyear) {
-		$legend[] = $i;
+		$legend[] = Stats::getYearLabel($i, $startmonth);
 		$i++;
 	}
 	$px3->SetLegend($legend);
@@ -333,15 +334,15 @@ if (!$mesg) {
 
 
 // Show array
-$data = $stats->getAllByYear();
+$data = $stats->getAllByYear($startmonth);
 $arrayyears = array();
 foreach ($data as $val) {
 	if (!empty($val['year'])) {
-		$arrayyears[$val['year']] = $val['year'];
+		$arrayyears[$val['year']] = Stats::getYearLabel((int) $val['year'], $startmonth);
 	}
 }
 if (!count($arrayyears)) {
-	$arrayyears[$nowyear] = $nowyear;
+	$arrayyears[$nowyear] = Stats::getYearLabel($nowyear, $startmonth);
 }
 
 
@@ -406,16 +407,16 @@ print '<tr><td>'.$langs->trans("Status").'</td><td>';
 $formpropal->selectProposalStatus(($object_status != '' ? $object_status : -1), 0, 0, 1, $mode, 'object_status');
 print '</td></tr>';
 // Year
-print '<tr><td>'.$langs->trans("Year").'</td><td>';
-if (!in_array($year, $arrayyears)) {
-	$arrayyears[$year] = $year;
+print '<tr><td>'.$langs->trans($startmonth > 1 ? "FiscalPeriod" : "Year").'</td><td>';
+if (!isset($arrayyears[$year])) {
+	$arrayyears[$year] = Stats::getYearLabel($year, $startmonth);
 }
-if (!in_array($nowyear, $arrayyears)) {
-	$arrayyears[$nowyear] = $nowyear;
+if (!isset($arrayyears[$nowyear])) {
+	$arrayyears[$nowyear] = Stats::getYearLabel($nowyear, $startmonth);
 }
 arsort($arrayyears);
 print img_picto('', 'calendar', 'class="pictofixedwidth"');
-print $form->selectarray('year', $arrayyears, $year, 0, 0, 0, '', 0, 0, 0, '', 'width75');
+print $form->selectarray('year', $arrayyears, $year, 0, 0, 0, '', 0, 0, 0, '', ($startmonth > 1 ? 'width100' : 'width75'));
 print '</td></tr>';
 print '<tr><td align="center" colspan="2"><input type="submit" name="submit" class="button small" value="'.$langs->trans("Refresh").'"></td></tr>';
 print '</table>';
@@ -425,7 +426,7 @@ print '<br><br>';
 print '<div class="div-table-responsive-no-min">';
 print '<table class="noborder centpercent">';
 print '<tr class="liste_titre" height="24">';
-print '<td class="center">'.$langs->trans("Year").'</td>';
+print '<td class="center">'.$langs->trans($startmonth > 1 ? "FiscalPeriod" : "Year").'</td>';
 print '<td class="right">'.$langs->trans("Number").'</td>';
 print '<td class="right">%</td>';
 print '<td class="right">'.$langs->trans("AmountTotal").'</td>';
@@ -447,7 +448,7 @@ foreach ($data as $val) {
 		$cssline = ($nbline > $MAXLINES ? ' hidden statsyearmorelines' : '');
 
 		print '<tr class="oddeven'.$cssline.'" height="24">';
-		print '<td align="center"><a href="'.$_SERVER["PHP_SELF"].'?year='.$oldyear.'&amp;mode='.$mode.($socid > 0 ? '&socid='.$socid : '').($userid > 0 ? '&userid='.$userid : '').'">'.$oldyear.'</a></td>';
+		print '<td align="center"><a href="'.$_SERVER["PHP_SELF"].'?year='.$oldyear.'&amp;mode='.$mode.($socid > 0 ? '&socid='.$socid : '').($userid > 0 ? '&userid='.$userid : '').'">'.Stats::getYearLabel($oldyear, $startmonth).'</a></td>';
 		// Empty year just after a year with records: delta is -100%
 		$isyearbeforeval = ($oldyear == (int) $year + 1);
 		print '<td class="right">0</td>';
@@ -462,7 +463,7 @@ foreach ($data as $val) {
 	$cssline = ($nbline > $MAXLINES ? ' hidden statsyearmorelines' : '');
 
 	print '<tr class="oddeven'.$cssline.'" height="24">';
-	print '<td align="center"><a href="'.$_SERVER["PHP_SELF"].'?year='.$year.($socid > 0 ? '&socid='.$socid : '').($userid > 0 ? '&userid='.$userid : '').'">'.$year.'</a></td>';
+	print '<td align="center"><a href="'.$_SERVER["PHP_SELF"].'?year='.$year.($socid > 0 ? '&socid='.$socid : '').($userid > 0 ? '&userid='.$userid : '').'">'.Stats::getYearLabel($year, $startmonth).'</a></td>';
 	print '<td class="right">'.$val['nb'].'</td>';
 	print '<td class="right opacitylow '.((!isset($val['nb_diff']) || $val['nb_diff'] >= 0) ? 'growthup' : 'growthdown').'">'.(isset($val['nb_diff']) ? ($val['nb_diff'] < 0 ? '' : '+').round($val['nb_diff']).'%' : '').'</td>';
 	print '<td class="right"><span class="amount">'.price(price2num($val['total'], 'MT'), 1).'</span></td>';

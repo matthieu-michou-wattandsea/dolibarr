@@ -244,13 +244,14 @@ class FactureStats extends Stats
 	/**
 	 *	Return nb, total and average
 	 *
+	 *  @param	int		$startmonth		Month of the fiscal year start, 1 = January (years are then fiscal years, see Stats::getYearOfDate())
 	 *  @return array<array{year:string,nb:int,nb_diff?:float,total?:float,avg?:float,weighted?:float,total_diff?:float,avg_diff?:float,avg_weighted?:float}>    Array of values
 	 */
-	public function getAllByYear()
+	public function getAllByYear($startmonth = 1)
 	{
 		global $user;
 
-		$sql = "SELECT date_format(datef,'%Y') as year, COUNT(*) as nb, SUM(f.".$this->db->sanitize($this->field).") as total, AVG(f.".$this->db->sanitize($this->field).") as avg";
+		$sql = "SELECT ".$this->getSqlYear('datef', $startmonth)." as year, COUNT(*) as nb, SUM(f.".$this->db->sanitize($this->field).") as total, AVG(f.".$this->db->sanitize($this->field).") as avg";
 		$sql .= " FROM ".$this->db->sanitize($this->from, 0, 1, 1);
 		if (empty($user->socid) && !$user->hasRight('societe', 'client', 'voir')) {
 			$sql .= " INNER JOIN ".MAIN_DB_PREFIX."societe_commerciaux as sc ON f.fk_soc = sc.fk_soc AND sc.fk_user = ".((int) $user->id);

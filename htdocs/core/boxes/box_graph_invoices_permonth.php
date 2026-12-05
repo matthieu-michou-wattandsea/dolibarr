@@ -124,6 +124,9 @@ class box_graph_invoices_permonth extends ModeleBoxes
 			$nowarray = dol_getdate(dol_now(), true);
 			if (empty($endyear)) {
 				$endyear = $nowarray['year'];
+				if ($startmonth > 1 && $nowarray['mon'] >= $startmonth) {
+					$endyear++;	// The current fiscal year ends next year
+				}
 			}
 			$startyear = $endyear - getDolGlobalInt('MAIN_NB_OF_YEAR_IN_WIDGET_GRAPH', 3) + 1;	// Default is 3 years
 
