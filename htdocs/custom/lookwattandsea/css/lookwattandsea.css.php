@@ -123,15 +123,95 @@ function lws_assombrir($hex, $noir)
 	return sprintf('#%02x%02x%02x', round($c[0] * (1 - $noir)), round($c[1] * (1 - $noir)), round($c[2] * (1 - $noir)));
 }
 
-// Palette tirée du CSS de LMB (exemples look LMB/, page Annuaire) : voir README
-$primaire = lws_couleur('LOOKWATTANDSEA_PRIMAIRE', '#4c79bc');		// bleu LMB : bloc société, boutons, bandeaux
-$primairefonce = lws_assombrir($primaire, 0.15);	// texte et boutons sur fond clair ou blanc : contraste AA (≥ 4,5)
-$bandeau = lws_couleur('LOOKWATTANDSEA_BANDEAU', lws_assombrir($primaire, 0.5));	// barre de menu LMB (#263c5e)
-$panneau = lws_assombrir($primaire, 0.4);							// sous-menus LMB (#2e4971)
-$accent = lws_couleur('LOOKWATTANDSEA_ACCENT', '#85b655');			// vert LMB : onglet et entrée actifs
-$lien = lws_couleur('LOOKWATTANDSEA_LIEN', '#2f64a8');				// liens
-$titre = lws_couleur('LOOKWATTANDSEA_TITRE', '#f0f2f5');			// en-têtes de tableaux (gris LMB, à peine bleuté)
-$fond = lws_couleur('LOOKWATTANDSEA_FOND', '#f5f5f5');				// fond des pages LMB
+/**
+ * Luminance relative d'une couleur (WCAG).
+ *
+ * @param	string	$hex	Couleur #rrggbb
+ * @return	float
+ */
+function lws_luminance($hex)
+{
+	$l = array();
+	foreach (array(1, 3, 5) as $i) {
+		$c = hexdec(substr($hex, $i, 2)) / 255;
+		$l[] = $c <= 0.03928 ? $c / 12.92 : pow(($c + 0.055) / 1.055, 2.4);
+	}
+	return 0.2126 * $l[0] + 0.7152 * $l[1] + 0.0722 * $l[2];
+}
+
+/**
+ * Variante d'une couleur qui porte du texte blanc (ou se lit sur du blanc) : assombrie juste assez pour un contraste
+ * d'au moins 4,5 (WCAG AA). Une couleur déjà assez foncée est rendue telle quelle.
+ *
+ * @param	string	$hex	Couleur #rrggbb
+ * @return	string			#rrggbb
+ */
+function lws_lisible($hex)
+{
+	for ($noir = 0; $noir < 0.9; $noir += 0.02) {
+		$c = lws_assombrir($hex, $noir);
+		if (1.05 / (lws_luminance($c) + 0.05) >= 4.5) {
+			return $c;
+		}
+	}
+	return $c;
+}
+
+/**
+ * Palettes. « ios » (par défaut depuis le 06/12) : couleurs système d'Apple (iOS, mode clair) ; les fonds qui portent
+ * du texte blanc prennent la variante assombrie juste assez (lws_lisible), les pictos et graphiques la teinte vive.
+ * « lmb » : la palette d'origine, tirée du CSS de LMB (exemples look LMB/, page Annuaire). Voir README.
+ */
+$palette = getDolGlobalString('LOOKWATTANDSEA_PALETTE', 'ios') == 'lmb' ? 'lmb' : 'ios';
+if ($palette == 'ios') {
+	$c = array(
+		'primaire' => '#007aff', 'accent' => '#34c759', 'lien' => '#0066cc', 'titre' => '#f2f2f7', 'fond' => '#f2f2f7',
+		'texte' => '#1c1c1e', 'texte2' => '#6c6c70', 'bordure' => '#e5e5ea', 'bordtitre' => '#d1d1d6',
+		'pair' => '#fafafc', 'survol' => '#eaf2ff', 'coche' => '#dceaff', 'gris' => '#8e8e93', 'grisclair' => '#d1d1d6',
+		'vert' => '#34c759', 'orange' => '#ff9500', 'rouge' => '#ff3b30', 'jaune' => '#ffcc00', 'sarcelle' => '#30b0c7',
+		'indigo' => '#5856d6', 'violet' => '#af52de', 'brun' => '#a2845e', 'menthe' => '#00c7be',
+		'orangetexte' => '#2b1d05',
+		// pastilles du bandeau (fond sombre) : teintes du mode sombre d'iOS
+		'pastillerouge' => '#ff453a', 'pastilleorange' => '#ff9f0a', 'pastillevert' => '#30d158', 'pastillegris' => '#d1d1d6',
+	);
+} else {
+	$c = array(
+		'primaire' => '#4c79bc', 'accent' => '#85b655', 'lien' => '#2f64a8', 'titre' => '#f0f2f5', 'fond' => '#f5f5f5',
+		'texte' => '#1f2933', 'texte2' => '#6b7280', 'bordure' => '#e1e1e1', 'bordtitre' => '#d9dde3',
+		'pair' => '#fafbfc', 'survol' => '#eef3fa', 'coche' => '#e6eef9', 'gris' => '#6b7c93', 'grisclair' => '#d6dbe1',
+		'vert' => '#5c9e33', 'orange' => '#f2ae43', 'rouge' => '#db524a', 'jaune' => '#bc9526', 'sarcelle' => '#03b19a',
+		'indigo' => '#6c6aa8', 'violet' => '#906080', 'brun' => '#79633f', 'menthe' => '#3bbfa8',
+		'orangetexte' => '#2b1d05',
+		'pastillerouge' => '#ff8a80', 'pastilleorange' => '#ffb74d', 'pastillevert' => '#a5d6a7', 'pastillegris' => '#d6dbe1',
+	);
+}
+// Variantes lisibles (texte blanc dessus, ou texte coloré sur blanc)
+foreach (array('vert', 'rouge', 'orange', 'jaune', 'sarcelle', 'gris', 'indigo', 'violet', 'brun', 'menthe') as $k) {
+	$c[$k.'fonce'] = lws_lisible($c[$k]);
+}
+if ($palette == 'ios') {	// variantes « contraste accru » d'Apple (vert un peu plus foncé : 4,4 → 4,8 ; or inventé, le jaune
+	// accessible d'Apple se confond avec l'orange)
+	$c = array_merge($c, array('vertfonce' => '#1f8336', 'rougefonce' => '#d70015', 'orangefonce' => '#c93400', 'jaunefonce' => '#946200',
+		'sarcellefonce' => '#008299', 'grisfonce' => '#6c6c70', 'indigofonce' => '#3634a3', 'violetfonce' => '#8944ab',
+		'brunfonce' => '#7f6545', 'menthefonce' => '#0c817b'));
+}
+if ($palette == 'lmb') {	// valeurs historiques de LMB, choisies à la main
+	$c['vertfonce'] = '#4a8429';
+	$c['rougefonce'] = '#c81a1a';
+	$c['orangefonce'] = '#b45309';
+	$c['jaunefonce'] = '#8a6d1c';
+	$c['sarcellefonce'] = '#028574';
+	$c['grisfonce'] = '#56657a';
+}
+
+$primaire = lws_couleur('LOOKWATTANDSEA_PRIMAIRE', $c['primaire']);	// bloc société, boutons, bandeaux
+$primairefonce = $palette == 'ios' ? lws_lisible($primaire) : lws_assombrir($primaire, 0.15);	// texte et boutons sur fond clair ou blanc : contraste AA (≥ 4,5)
+$bandeau = lws_couleur('LOOKWATTANDSEA_BANDEAU', lws_assombrir($primaire, 0.5));	// barre de menu (LMB : #263c5e)
+$panneau = lws_assombrir($primaire, 0.4);							// sous-menus (LMB : #2e4971)
+$accent = lws_couleur('LOOKWATTANDSEA_ACCENT', $c['accent']);		// onglet et entrée actifs
+$lien = lws_couleur('LOOKWATTANDSEA_LIEN', $c['lien']);				// liens
+$titre = lws_couleur('LOOKWATTANDSEA_TITRE', $c['titre']);			// en-têtes de tableaux
+$fond = lws_couleur('LOOKWATTANDSEA_FOND', $c['fond']);				// fond des pages
 $arrondi = getDolGlobalInt('LOOKWATTANDSEA_ARRONDI', 6);			// rayon des cadres, en px
 $police = getDolGlobalString('LOOKWATTANDSEA_POLICE', 'opensans');	// opensans, systeme ou eldy
 $hsl = lws_hsl($lien);
@@ -167,32 +247,32 @@ html:root {
 	--lwspanneau: <?php echo $panneau; ?> !important;
 	--lwsaccent: <?php echo $accent; ?> !important;
 	--lwsarrondi: <?php echo $arrondi; ?>px !important;
-	--lwsbordure: #e1e1e1 !important;
+	--lwsbordure: <?php echo $c['bordure']; ?> !important;
 
 	/* Variables du thème eldy */
 	--colorbackhmenu1: <?php echo $bandeau; ?> !important;
 	--colortextbackhmenu: #ffffff !important;
 	--colorbackbody: <?php echo $fond; ?> !important;
 	--colorbacktitle1: <?php echo $titre; ?> !important;
-	--colortexttitle: #1f2933 !important;
-	--colortexttitlelink: #1f2933 !important;
+	--colortexttitle: <?php echo $c['texte']; ?> !important;
+	--colortexttitlelink: <?php echo $c['texte']; ?> !important;
 	--colortexttitlenotab: <?php echo $primairefonce; ?> !important;
 	--colortexttitlenotab2: <?php echo $primairefonce; ?> !important;
 	--colortextlink: <?php echo $lien; ?> !important;
 	--colortextlink-h: <?php echo $hsl[0]; ?> !important;
 	--colortextlink-s: <?php echo $hsl[1]; ?>% !important;
 	--colortextlink-l: <?php echo $hsl[2]; ?>% !important;
-	--colortopbordertitle1: #d9dde3 !important;
+	--colortopbordertitle1: <?php echo $c['bordtitre']; ?> !important;
 	--colorbacklineimpair1: #ffffff !important;
 	--colorbacklineimpair2: #ffffff !important;
-	--colorbacklinepair1: #fafbfc !important;
-	--colorbacklinepair2: #fafbfc !important;
-	--colorbacklinepairhover: #eef3fa !important;
-	--colorbacklinepairchecked: #e6eef9 !important;
+	--colorbacklinepair1: <?php echo $c['pair']; ?> !important;
+	--colorbacklinepair2: <?php echo $c['pair']; ?> !important;
+	--colorbacklinepairhover: <?php echo $c['survol']; ?> !important;
+	--colorbacklinepairchecked: <?php echo $c['coche']; ?> !important;
 	--colorbacktabcard1: #ffffff !important;
 	--butactionbg: <?php echo $primairefonce; ?> !important;
 	--textbutaction: #ffffff !important;
-	--colortextbacktab: #1f2933 !important;
+	--colortextbacktab: <?php echo $c['texte']; ?> !important;
 <?php if ($fontlist) { ?>
 	--font-main: <?php echo $fontlist; ?> !important;	/* variable de police du CSS personnalisé */
 <?php } ?>
@@ -595,7 +675,7 @@ div.div-table-responsive, div.div-table-responsive-no-min {
 	border-radius: var(--lwsarrondi);
 }
 tr.liste_titre th, tr.liste_titre td, th.liste_titre, td.liste_titre {
-	color: #1f2933;
+	color: <?php echo $c['texte']; ?>;
 	font-weight: 600;
 }
 div.filtersearch, div.liste_titre_bydiv {
@@ -608,7 +688,7 @@ div.filtersearch, div.liste_titre_bydiv {
 /* Onglets des fiches : trait vert LMB sous l'onglet actif */
 .tabactive, a.tab#active {
 	border-bottom: 3px solid var(--lwsaccent) !important;
-	color: #1f2933 !important;
+	color: <?php echo $c['texte']; ?> !important;
 	font-weight: 600;
 }
 a.tab:hover {
@@ -639,41 +719,41 @@ html body .butAction, html body a.butAction, html body .butAction span.textbutto
 	color: #fff !important;
 }
 html body .butActionRefused span.textbutton {	/* bouton désactivé : reste lisible */
-	color: #6b7280 !important;
+	color: <?php echo $c['texte2']; ?> !important;
 }
 
 /* Badges de statut : le CSS personnalisé met un vert fluo (#20F105, contraste 1,5) et un rouge à 4,4 */
 html body .badge-status4, html body .badge.badge-status4 {
-	background-color: #4a8429 !important;	/* vert LMB assombri : 4,5 */
-	border-color: #4a8429 !important;
+	background-color: <?php echo $c['vertfonce']; ?> !important;	/* vert assombri : ≥ 4,5 */
+	border-color: <?php echo $c['vertfonce']; ?> !important;
 	color: #fff !important;
 }
 html body .badge-status3 {
-	border-color: #4a8429 !important;
-	color: #3e6f22 !important;
+	border-color: <?php echo $c['vertfonce']; ?> !important;
+	color: <?php echo $c['vertfonce']; ?> !important;
 }
 html body .badge-status1, html body .badge.badge-status1 {
-	background-color: #c81a1a !important;	/* rouge : 5,8 */
+	background-color: <?php echo $c['rougefonce']; ?> !important;	/* rouge : ≥ 4,5 */
 	color: #fff !important;
 }
 /* Facture sans règlement, échéance pas encore dépassée : « À régler » en orange (hook LibStatut du module) ;
    « En retard » garde le rouge de status1 */
 html body .badge.badge-status1.lwsaregler {
-	background-color: #b45309 !important;	/* orange : 5,0 */
-	border-color: #b45309 !important;
+	background-color: <?php echo $c['orangefonce']; ?> !important;	/* orange : ≥ 4,5 */
+	border-color: <?php echo $c['orangefonce']; ?> !important;
 	color: #fff !important;
 }
 html body .badge-status6, html body .badge-status5, html body .badge-status9 {
-	color: #4a4f55 !important;	/* « Payée », « Hors achat » : gris foncé sur gris clair */
+	color: <?php echo $palette == 'ios' ? '#48484a' : '#4a4f55'; ?> !important;	/* « Payée », « Hors achat » : gris foncé sur gris clair */
 }
 /* Compteurs (badges gris et ambre de l'accueil et des onglets) */
 html body .badge:not([class*="badge-status"]):not(.badge-warning):not(.badge-danger):not(.badge-success),
 html body .badge-secondary, html body .badge-info {
-	background-color: #6b7280 !important;	/* 4,8 */
+	background-color: <?php echo $c['grisfonce']; ?> !important;	/* ≥ 4,5 */
 	color: #fff !important;
 }
 html body .badge-warning {
-	background-color: #8a6d1c !important;	/* 4,9 */
+	background-color: <?php echo $c['jaunefonce']; ?> !important;	/* ≥ 4,5 */
 	color: #fff !important;
 }
 
@@ -683,7 +763,7 @@ html body .badge-warning {
 }
 .select2-container--default .select2-selection--single .select2-selection__placeholder,
 span.placeholder, input::placeholder {
-	color: #767676 !important;
+	color: <?php echo $palette == 'ios' ? $c['texte2'] : '#767676'; ?> !important;
 	opacity: 1 !important;
 }
 
@@ -893,7 +973,7 @@ canvas.lwsmer {
 <?php echo implode(",\n", array_map(function ($s) {
 	return $s.' .pagination input, '.$s.' select, '.$s.' .select2-selection, '.$s.' .pagination span.select2-selection__rendered';
 }, explode(',', $titrepage))); ?> {
-	color: #1f2933 !important;
+	color: <?php echo $c['texte']; ?> !important;
 }
 
 /* En-tête des fiches, comme la fiche contact de LMB : pictogramme dans un carré blanc (ou la vraie photo),
@@ -998,11 +1078,11 @@ canvas.lwsmer {
 	background: rgba(255, 255, 255, .6);
 	vertical-align: 1px;
 }
-<?php echo $entete; ?> div.statusref .badge-status1::before { background: #ff8a80; }
-<?php echo $entete; ?> div.statusref .badge-status1.lwsaregler::before { background: #ffb74d; }
-<?php echo $entete; ?> div.statusref .badge-status4::before { background: #a5d6a7; }
-<?php echo $entete; ?> div.statusref :is(.badge-status6, .badge-status9)::before { background: #d6dbe1; }
-<?php echo $entete; ?> div.statusref .badge-status8::before { background: #ffb74d; }
+<?php echo $entete; ?> div.statusref .badge-status1::before { background: <?php echo $c['pastillerouge']; ?>; }
+<?php echo $entete; ?> div.statusref .badge-status1.lwsaregler::before { background: <?php echo $c['pastilleorange']; ?>; }
+<?php echo $entete; ?> div.statusref .badge-status4::before { background: <?php echo $c['pastillevert']; ?>; }
+<?php echo $entete; ?> div.statusref :is(.badge-status6, .badge-status9)::before { background: <?php echo $c['pastillegris']; ?>; }
+<?php echo $entete; ?> div.statusref .badge-status8::before { background: <?php echo $c['pastilleorange']; ?>; }
 /* Badges du bandeau en verre dépoli : flou et éclaircissement de ce qui est derrière (reflets compris) */
 <?php echo $entete; ?> div.statusref .badge, <?php echo $entete; ?> .refidno .phone-border {
 	background: rgba(255, 255, 255, .14) !important;
@@ -1130,42 +1210,51 @@ html body .info-box:has(> .info-box-icon) {
 }
 html body .info-box:has(> .info-box-icon.bg-infobox-propal),
 html body .info-box:has(> .info-box-icon.bg-infobox-supplier_proposal) {
-	--lwstuile: #03b19a;
-	--lwstuilefonce: #028574;
+	--lwstuile: <?php echo $c['sarcelle']; ?>;
+	--lwstuilefonce: <?php echo $c['sarcellefonce']; ?>;
 }
 html body .info-box:has(> .info-box-icon.bg-infobox-commande),
 html body .info-box:has(> .info-box-icon.bg-infobox-order_supplier),
 html body .info-box:has(> .info-box-icon.bg-infobox-expedition),
 html body .info-box:has(> .info-box-icon.bg-infobox-reception) {
-	--lwstuile: #3f8acd;
-	--lwstuilefonce: #3675ae;
+	--lwstuile: <?php echo $palette == 'ios' ? $c['primaire'] : '#3f8acd'; ?>;
+	--lwstuilefonce: <?php echo $palette == 'ios' ? lws_lisible($c['primaire']) : '#3675ae'; ?>;
 }
 html body .info-box:has(> .info-box-icon.bg-infobox-facture),
 html body .info-box:has(> .info-box-icon.bg-infobox-invoice_supplier) {
-	--lwstuile: #f2ae43;
-	--lwstuilefonce: #f2ae43;
-	--lwstuiletexte: #2b1d05;
+	--lwstuile: <?php echo $c['orange']; ?>;
+	--lwstuilefonce: <?php echo $c['orange']; ?>;
+	--lwstuiletexte: <?php echo $c['orangetexte']; ?>;
 	--lwstuilebadge: rgba(0, 0, 0, .16);
 }
 html body .info-box:has(> .info-box-icon.bg-infobox-cubes),
 html body .info-box:has(> .info-box-icon.bg-infobox-mrp) {
-	--lwstuile: #6b7c93;
-	--lwstuilefonce: #56657a;
+	--lwstuile: <?php echo $c['gris']; ?>;
+	--lwstuilefonce: <?php echo $c['grisfonce']; ?>;
 }
-/* Vue globale (météo) : vert, orange ou rouge LMB selon le retard */
+html body .info-box:has(> .info-box-icon.bg-infobox-bank_account) {
+	--lwstuile: <?php echo $palette == 'ios' ? $c['indigo'] : 'var(--lwsprimaire)'; ?>;
+	--lwstuilefonce: <?php echo $palette == 'ios' ? $c['indigofonce'] : 'var(--lwsprimairefonce)'; ?>;
+}
+html body .info-box:has(> .info-box-icon.bg-infobox-expensereport),
+html body .info-box:has(> .info-box-icon.bg-infobox-holiday) {
+	--lwstuile: <?php echo $palette == 'ios' ? $c['brun'] : 'var(--lwsprimaire)'; ?>;
+	--lwstuilefonce: <?php echo $palette == 'ios' ? $c['brunfonce'] : 'var(--lwsprimairefonce)'; ?>;
+}
+/* Vue globale (météo) : vert, orange ou rouge selon le retard */
 html body .info-box.info-box-weather-level0, html body .info-box.info-box-weather-level1 {
-	--lwstuile: #03b19a;
-	--lwstuilefonce: #028574;
+	--lwstuile: <?php echo $palette == 'ios' ? $c['vert'] : '#03b19a'; ?>;
+	--lwstuilefonce: <?php echo $palette == 'ios' ? $c['vertfonce'] : '#028574'; ?>;
 }
 html body .info-box.info-box-weather-level2 {
-	--lwstuile: #f2ae43;
-	--lwstuilefonce: #f2ae43;
-	--lwstuiletexte: #2b1d05;
+	--lwstuile: <?php echo $c['orange']; ?>;
+	--lwstuilefonce: <?php echo $c['orange']; ?>;
+	--lwstuiletexte: <?php echo $c['orangetexte']; ?>;
 	--lwstuilebadge: rgba(0, 0, 0, .16);
 }
 html body .info-box.info-box-weather-level3, html body .info-box.info-box-weather-level4 {
-	--lwstuile: #db524a;
-	--lwstuilefonce: #ba463f;
+	--lwstuile: <?php echo $c['rouge']; ?>;
+	--lwstuilefonce: <?php echo $palette == 'ios' ? $c['rougefonce'] : '#ba463f'; ?>;
 }
 html body .info-box > .info-box-icon, html body .info-box-weather > .info-box-icon,
 html body .opened-dash-board-wrap .info-box > .info-box-icon {	/* le CSS personnalisé y arrondit les coins à 20 px */
@@ -1207,7 +1296,7 @@ html body .info-box .info-box-content .badge:not(.badge-warning):not(.badge-dang
 }
 html body .info-box .info-box-content .badge-warning, html body .info-box .info-box-content .badge-danger {
 	background-color: #fff !important;	/* en retard : pastille blanche, chiffre rouge */
-	color: #b3261e !important;
+	color: <?php echo $c['rougefonce']; ?> !important;
 }
 
 <?php if ($fontlist) { ?>
@@ -1229,7 +1318,7 @@ html body table:is(#tablelines, .noborder) td:is(.linecoluht, .linecoluttc, .lin
 /* Listes : nom du tiers en gras et noir, plus lisible (05/12)            */
 /* ====================================================================== */
 html body table.liste a.refurl[data-params*='"objecttype":"societe"'] {
-	color: #1f2933 !important;
+	color: <?php echo $c['texte']; ?> !important;
 	font-weight: 700;
 }
 /* Largeurs : les filtres de date « Du » et « au » côte à côte élargissaient les colonnes de dates (250 px) ;
@@ -1248,4 +1337,10 @@ html body table.liste td:has(> a.refurl[data-params*='"objecttype":"societe"']) 
    l'Open Sans du module a un axe de largeur (75 à 100 %) : le texte devenait très serré. Largeur normale. */
 html body div.ui-tooltip.mytooltip {
 	font-stretch: normal;
+}
+
+<?php
+// Palette iOS : couleurs propres à eldy (badges, alertes, pictos d'objets)
+if ($palette == 'ios') {
+	include __DIR__.'/palette_ios.inc.php';
 }

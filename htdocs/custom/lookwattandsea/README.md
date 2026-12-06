@@ -75,7 +75,30 @@ gardée dans `LOOKWATTANDSEA_MENU_PRECEDENT` et rétablie à la désactivation (
 l'entité 0 `eldy_menu.php` reprend la main).
 
 ## Palette
-Tirée du CSS de LMB (page « Annuaire - Recherche d'une fiche de contact », dossier `exemples look LMB/` du projet) :
+**Palette iOS (par défaut depuis le 06/12)** : `LOOKWATTANDSEA_PALETTE` = `ios` (défaut) ou `lmb` (palette d'origine
+ci-dessous). Couleurs système d'Apple, mode clair : bleu `#007AFF`, vert `#34C759`, orange `#FF9500`, rouge `#FF3B30`,
+jaune `#FFCC00`, sarcelle `#30B0C7`, indigo `#5856D6`, violet `#AF52DE`, rose `#FF2D55`, brun `#A2845E`, gris
+`#8E8E93`, fonds `#F2F2F7`, texte `#1C1C1E`. Teinte vive pour les pictos, les graphiques et les fonds à texte foncé ;
+variante « contraste accru » d'Apple pour les fonds à texte blanc et les textes colorés (contraste ≥ 4,5 : vert
+`#1F8336`, rouge `#D70015`, orange `#C93400`, sarcelle `#008299`…) ; or `#946200` (badges ambre) et `#FFA800`
+(banque) inventés. Les constantes ci-dessous (`LOOKWATTANDSEA_PRIMAIRE`…) gardent la main : la base a
+`LOOKWATTANDSEA_PRIMAIRE` = `#3782d2`, d'où des onglets et boutons d'un bleu plus doux que le bleu iOS.
+- tuiles de l'accueil : devis sarcelle, commandes bleu, factures orange (texte foncé), banque indigo, notes de frais
+  brun, fabrication gris, météo vert / orange / rouge ;
+- badges, pastilles et textes d'état d'eldy, encadrés info / alerte / erreur, montants restant dus
+  (`css/palette_ios.inc.php`, inclus seulement avec la palette iOS) ;
+- pictos d'objets (classes `infobox-*`) et couleurs écrites en ligne par `img_picto`
+  (`$arrayconvpictotocolor` de `core/lib/html.lib.php`, attrapées par `[style*="color: #6c6aa8;"]`) : tiers indigo,
+  produits et stock orange, pays brun, coches vertes… ;
+- CSS personnalisé de la configuration (`MAIN_IHM_CUSTOM_CSS`) : ses couleurs gardent leur sens (rose = clients,
+  violet = fournisseurs, or = banque) et passent à l'homologue iOS. Ses variables (`--hotpink1`, `--purple1`, `--vert0`,
+  `--bleu0`…) sont redéfinies sur `html:root`, ses couleurs en dur surchargées hors de la barre du haut, des onglets et
+  des tuiles (pictos blancs) ;
+- graphiques du cœur (DolGraph) : leurs couleurs viennent de `theme/eldy/theme_vars.inc.php`, qu'un module ne peut pas
+  remplacer ; un script (`lib/lookwattandsea.lib.php`) remplace après le chargement chaque couleur d'eldy par son
+  homologue iOS dans `Chart.instances` (même opacité). Les couleurs choisies par un autre module ne changent pas.
+
+Palette LMB, tirée du CSS de LMB (page « Annuaire - Recherche d'une fiche de contact », dossier `exemples look LMB/` du projet) :
 
 | Rôle | LMB | Constante | Défaut |
 |------|-----|-----------|--------|

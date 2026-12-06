@@ -150,6 +150,45 @@ JS;
 		print '<script nonce="'.getNonce().'" src="'.dol_buildpath('/lookwattandsea/js/mer.js', 1).'?v='.getDolGlobalInt('MAIN_IHM_PARAMS_REV').'" defer></script>'."\n";
 	}
 
+	// Palette iOS : les graphiques du cœur (DolGraph, chart.js) prennent leurs couleurs dans theme/eldy/theme_vars.inc.php,
+	// qu'un module ne peut pas remplacer. Une fois la page chargée, chaque couleur d'eldy des graphiques est remplacée par
+	// son homologue iOS (même opacité). Les couleurs déjà choisies par d'autres modules (statsexercice) ne changent pas.
+	if (getDolGlobalString('LOOKWATTANDSEA_PALETTE', 'ios') != 'lmb') {
+		$js = <<<'JS'
+(function () {
+	var ios = {
+		'137,86,161': '175,82,222', '60,147,183': '48,176,199', '237,130,137': '255,45,85', '80,166,90': '52,199,89',
+		'149,148,57': '255,204,0', '91,115,247': '0,122,255', '140,140,220': '88,86,214', '190,120,120': '255,59,48',
+		'115,125,150': '142,142,147', '93,161,2': '0,199,190', '150,135,125': '162,132,94', '85,135,150': '50,173,230',
+		'150,135,80': '255,149,0', '150,80,150': '175,82,222', '120,130,150': '142,142,147', '160,160,180': '174,174,178',
+		'190,190,220': '199,199,204'
+	};
+	function couleur(c) {
+		if (typeof c !== 'string') return c;
+		var m = c.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/);
+		if (!m) return c;
+		var v = ios[m[1] + ',' + m[2] + ',' + m[3]];
+		return v ? 'rgba(' + v + ',' + (m[4] !== undefined ? m[4] : '1') + ')' : c;
+	}
+	function recolore() {
+		if (!window.Chart || !Chart.instances) return;
+		Object.keys(Chart.instances).forEach(function (k) {
+			var ch = Chart.instances[k], change = false;
+			(ch.data.datasets || []).forEach(function (ds) {
+				['backgroundColor', 'borderColor'].forEach(function (p) {
+					var avant = ds[p], apres = Array.isArray(avant) ? avant.map(couleur) : couleur(avant);
+					if (JSON.stringify(avant) !== JSON.stringify(apres)) { ds[p] = apres; change = true; }
+				});
+			});
+			if (change) ch.update('none');
+		});
+	}
+	window.addEventListener('load', function () { recolore(); setTimeout(recolore, 400); });
+})();
+JS;
+		print '<script nonce="'.getNonce().'">'.$js.'</script>'."\n";
+	}
+
 	print '<div class="lwsbarre">';
 	print '<ul role="navigation" class="lwsmenu lws'.(getDolGlobalString('LOOKWATTANDSEA_DENSITE', 'compact') == 'compact' ? 'compact' : 'normal').'">';
 
