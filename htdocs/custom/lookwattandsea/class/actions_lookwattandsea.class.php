@@ -202,4 +202,34 @@ jQuery(function ($) {
 </script>'."\n";
 		return 0;
 	}
+
+	/**
+	 * Liste des produits et services : articles hors vente ET hors achat (obsolètes, fin de dispo LMB) masqués par défaut.
+	 * Le filtre standard ne combine « En vente » et « En achat » qu'avec un ET (masquer les hors vente masquerait aussi un
+	 * article en achat seulement). Dès qu'un des deux filtres est choisi (« Hors vente », « En vente »…), la liste suit ce
+	 * filtre sans masquage : « En vente : Hors vente » montre les obsolètes. Constante LOOKWATTANDSEA_MASQUER_OBSOLETES (1 par
+	 * défaut, 0 pour désactiver).
+	 *
+	 * @param array<string,mixed> $parameters  Paramètres
+	 * @param CommonObject|null   $object      Objet
+	 * @param string              $action      Action
+	 * @param HookManager         $hookmanager Gestionnaire de hooks
+	 * @return int
+	 */
+	public function printFieldListWhere($parameters, &$object, &$action, $hookmanager)
+	{
+		$this->resprints = '';
+		if (!in_array('productservicelist', explode(':', $parameters['context'] ?? ''))
+			|| !getDolGlobalString('LOOKWATTANDSEA_MASQUER_OBSOLETES', '1')) {
+			return 0;
+		}
+		foreach (array('search_tosell', 'search_tobuy') as $f) {
+			$v = GETPOST($f, 'alpha');
+			if ($v !== '' && $v !== '-1') {
+				return 0;
+			}
+		}
+		$this->resprints = ' AND (p.tosell = 1 OR p.tobuy = 1)';
+		return 0;
+	}
 }
