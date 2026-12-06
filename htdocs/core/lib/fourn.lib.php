@@ -213,13 +213,18 @@ function ordersupplier_prepare_head(CommandeFournisseur $object)
 			$dispachedLines = $object->getDispachedLines(1);
 			$nbDispachedLines = count($dispachedLines);
 
-			for ($line = 0 ; $line < $nbDispachedLines; $line++) {
-				$sumQtyAllreadyDispatched += $dispachedLines[$line]['qty'];
-			}
+			$countedOrderLines = array();
 			for ($line = 0 ; $line < $nbLinesOrdered; $line++) {
 				//If line is a product of conf to manage stocks for services
 				if ($object->lines[$line]->product_type == 0 || ($object->lines[$line]->product_type == 1 && getDolGlobalString('STOCK_SUPPORTS_SERVICES'))) {
 					$sumQtyOrdered += $object->lines[$line]->qty;
+					$countedOrderLines[(int) $object->lines[$line]->id] = 1;
+				}
+			}
+			// Count only what was received against an order line counted above (not services, nor free lines of the reception)
+			for ($line = 0 ; $line < $nbDispachedLines; $line++) {
+				if (isset($countedOrderLines[(int) $dispachedLines[$line]['orderlineid']])) {
+					$sumQtyAllreadyDispatched += $dispachedLines[$line]['qty'];
 				}
 			}
 			$head[$h][1] .= '<span class="badge marginleftonlyshort">'.price2num($sumQtyAllreadyDispatched, 'MS').' / '.price2num($sumQtyOrdered, 'MS').'</span>';
