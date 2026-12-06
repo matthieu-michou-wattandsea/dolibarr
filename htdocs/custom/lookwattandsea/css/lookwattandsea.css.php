@@ -1244,3 +1244,8 @@ html body tr.liste_titre_filter td div.nowrapfordate + div.nowrapfordate {
 html body table.liste td:has(> a.refurl[data-params*='"objecttype":"societe"']) {
 	max-width: 320px !important;
 }
+/* Infobulles (tiers, documents…) : eldy y demande font-stretch: condensed, sans effet avec les polices système, mais
+   l'Open Sans du module a un axe de largeur (75 à 100 %) : le texte devenait très serré. Largeur normale. */
+html body div.ui-tooltip.mytooltip {
+	font-stretch: normal;
+}

@@ -206,3 +206,8 @@ Le hook n'existe que si le module a été activé avec cette version (06/12) : s
 Les filtres de date « Du » et « au » sont superposés (`div.nowrapfordate` en bloc) : les colonnes de dates passent
 d'environ 250 à 145 px. La cellule du tiers (`tdoverflowmax150`, `tdoverflowmax125`) peut aller jusqu'à 320 px au lieu
 d'être coupée à 125-150 px.
+
+### Infobulles (06/12)
+
+eldy demande `font-stretch: condensed` dans les infobulles (`div.ui-tooltip.mytooltip`). Sans effet avec les polices
+système, il condensait vraiment l'Open Sans du module, qui a un axe de largeur (75 à 100 %) : remis à `normal`.

@@ -58,7 +58,7 @@ class mod_facture_lmb extends ModeleNumRefFactures
 	 * Prefix for deposit
 	 * @var string
 	 */
-	public $prefixdeposit = 'FACC';
+	public $prefixdeposit = 'FAC';  // facture d'acompte dans la même suite que les factures (décision du 06/12/2026)
 
 	/**
 	 * @var string Error code (or message)
