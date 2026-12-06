@@ -1,0 +1,62 @@
+# Module ModelesPdfLmb
+ModelesPdfLmb = LMB PDF templates
+ModelesPdfLmbDescription = Customer PDF templates in the LMB style (invoice, proposal, order, delivery note)
+PDFLmbFacDescription = LMB style invoice: rounded frames, highlighted amount due, bank details
+PDFLmbDevDescription = LMB style proposal: rounded frames, bank details
+PDFLmbCdcDescription = LMB style order: rounded frames, bank details
+PDFLmbBlcDescription = LMB style delivery note: rounded frames
+# Header
+LmbNotreReference = Our reference
+LmbDate = Date
+LmbVotreReference = Your reference
+LmbValidite = Valid until
+LmbDateLivraison = Delivery date
+LmbFactureOrigine = Original invoice
+LmbFactureRemplacee = Replaces invoice
+LmbCommande = Order
+LmbContact = Contact
+LmbPage = Page
+LmbNumTva = EU-VAT Id
+LmbTitreDevis = Quotation
+LmbTitreCommande = Order confirmation
+LmbTitreBL = Delivery note
+# Columns
+LmbColRef = Ref
+LmbColDesignation = Description
+LmbColQte = Qty
+LmbColPuHt = Unit price
+LmbColRem = Disc.
+LmbColMontantHt = Amount
+LmbColTva = VAT
+LmbColQteCommandee = Qty ord.
+LmbColQteLivree = Qty shipped
+# Summary
+LmbConditionsReglement = Payment terms:
+LmbReglementsRecus = Received payments:
+LmbRemboursements = Refunds:
+LmbReglement = Payment
+LmbAvoir = Credit note
+LmbAcompte = Deposit
+LmbTropPercu = Excess received
+LmbAutresReglements = %s earlier payment(s)
+LmbRestantDu = Remaining:
+LmbResteARembourser = Remaining to refund:
+LmbFactureAcquittee = Invoice paid
+LmbAvoirSolde = Credit note settled
+LmbFactureAbandonnee = Invoice cancelled
+LmbMontantTotal = Total amount
+LmbMontantTotalEn = Total amount in %s
+LmbMontantHT = Total excl. VAT:
+LmbTvaTaux = VAT %s:
+LmbMontantTTC = Total incl. VAT:
+LmbContreValeur = i.e. %s incl. VAT (1 %s = %s)
+LmbMentionsFacture = No discount for early payment. Any late payment incurs penalties due from the day after the due date, at the French legal interest rate + 5%.\nAny payment made after the due date incurs a fixed recovery fee of €40.\nRetention of title under French law no. 80-335 of 12 May 1980. In case of dispute, the court of the company's registered office has sole jurisdiction.
+# Footer
+LmbCapital = %s with a share capital of %s
+LmbCapitalSeul = Share capital %s
+LmbTel = Tel: %s
+LmbSiret = SIRET: %s
+LmbTvaIntra = VAT: %s
+LmbCoordonneesBancaires = Bank details
+# N° de série (facture, bon de livraison)
+LmbNumSerie = Serial Number

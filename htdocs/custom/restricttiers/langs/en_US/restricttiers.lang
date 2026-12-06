@@ -1,0 +1,6 @@
+RestrictTiersDescription = Hides some third parties (cards, documents, lists) from non-admin users
+RestrictTiersSetup = RestrictTiers module setup
+RestrictTiersSetupHelp = Third parties listed here and their documents are hidden from non-admin users without the "See restricted third parties" permission.
+RestrictTiersIds = Restricted third party ids (comma separated)
+RestrictTiersUnknown = Third party not found
+Permission50001001 = See restricted third parties and their documents

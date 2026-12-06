@@ -1,0 +1,62 @@
+# Module ModelesPdfLmb
+ModelesPdfLmb = Modèles PDF LMB
+ModelesPdfLmbDescription = Modèles PDF clients au style LMB (facture, devis, commande, bon de livraison)
+PDFLmbFacDescription = Facture style LMB : cadres arrondis, reste dû surligné, coordonnées bancaires
+PDFLmbDevDescription = Devis style LMB : cadres arrondis, coordonnées bancaires
+PDFLmbCdcDescription = Commande style LMB : cadres arrondis, coordonnées bancaires
+PDFLmbBlcDescription = Bon de livraison style LMB : cadres arrondis
+# En-tête
+LmbNotreReference = Notre référence
+LmbDate = Date
+LmbVotreReference = Votre référence
+LmbValidite = Validité
+LmbDateLivraison = Date de livraison
+LmbFactureOrigine = Facture d'origine
+LmbFactureRemplacee = Remplace la facture
+LmbCommande = Commande
+LmbContact = Contact
+LmbPage = Page
+LmbNumTva = N° TVA
+LmbTitreDevis = Devis
+LmbTitreCommande = Confirmation de commande
+LmbTitreBL = Bon de livraison
+# Colonnes
+LmbColRef = Réf
+LmbColDesignation = Désignation
+LmbColQte = Qté
+LmbColPuHt = PU HT
+LmbColRem = Rem.
+LmbColMontantHt = Montant HT
+LmbColTva = TVA
+LmbColQteCommandee = Qté cdée
+LmbColQteLivree = Qté livrée
+# Récapitulatif
+LmbConditionsReglement = Conditions de règlement :
+LmbReglementsRecus = Règlements reçus :
+LmbRemboursements = Remboursements :
+LmbReglement = Règlement
+LmbAvoir = Avoir
+LmbAcompte = Acompte
+LmbTropPercu = Trop-perçu
+LmbAutresReglements = %s règlement(s) antérieur(s)
+LmbRestantDu = Restant dû :
+LmbResteARembourser = Reste à rembourser :
+LmbFactureAcquittee = Facture acquittée
+LmbAvoirSolde = Avoir soldé
+LmbFactureAbandonnee = Facture abandonnée
+LmbMontantTotal = Montant total
+LmbMontantTotalEn = Montant total en %s
+LmbMontantHT = Total HT :
+LmbTvaTaux = TVA %s :
+LmbMontantTTC = Total TTC :
+LmbContreValeur = Soit %s TTC (1 %s = %s)
+LmbMentionsFacture = Aucun escompte ne sera accordé pour paiement anticipé. Tout retard de paiement engendre des pénalités exigibles le jour suivant, calculées sur la base du taux légal +5 %.\nTout paiement intervenu après la date d'échéance entraînera une pénalité forfaitaire de 40 €.\nRéserve de propriété applicable selon la loi n°80.335 du 12 mai 1980. En cas de litige, est seul compétent le tribunal du ressort du siège social de l'entreprise.
+# Pied de page
+LmbCapital = %s au capital de %s
+LmbCapitalSeul = Capital de %s
+LmbTel = Tél : %s
+LmbSiret = SIRET : %s
+LmbTvaIntra = TVA intra : %s
+LmbCoordonneesBancaires = Coordonnées bancaires
+# N° de série (facture, bon de livraison)
+LmbNumSerie = N° Série

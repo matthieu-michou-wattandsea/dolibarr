@@ -1,0 +1,6 @@
+RestrictTiersDescription = Masque certains tiers (fiches, documents, listes) aux utilisateurs non administrateurs
+RestrictTiersSetup = Configuration du module RestrictTiers
+RestrictTiersSetupHelp = Les tiers listés ici et leurs documents sont invisibles pour les utilisateurs non administrateurs qui n'ont pas la permission « Voir les tiers restreints ».
+RestrictTiersIds = Ids des tiers restreints (séparés par des virgules)
+RestrictTiersUnknown = Tiers introuvable
+Permission50001001 = Voir les tiers restreints et leurs documents
