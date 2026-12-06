@@ -1,0 +1,23 @@
+# Statistiques par exercice
+Module500050Name = Statistiques par exercice
+Module500050Desc = Widgets de l'accueil calés sur l'exercice : packs vendus par gamme, chiffre d'affaires par pays, par tarif et par produit
+StatsExDescription = Widgets de l'accueil calés sur l'exercice : packs vendus par gamme, chiffre d'affaires par pays, par tarif et par produit
+StatsExExercice = Exercice
+StatsExADate = (à date)
+StatsExMemeDate = %s à même date
+StatsExAutres = Autres
+StatsExSansPays = Pays non renseigné
+StatsExSansTarif = Sans niveau de tarif
+StatsExNiveau = Niveau %s
+StatsExTarif = Tarif
+StatsExLignesLibres = Lignes sans produit
+StatsExSansTag = Sans tag (ou ligne libre)
+StatsExTag = Tag
+StatsExAucuneFacture = Aucune facture sur la période
+StatsExPasDeCategorie = Aucune catégorie de packs choisie (constante STATSEXERCICE_CATS_PACKS)
+StatsExBoxPacks = Packs vendus
+StatsExBoxCAPays = CA HT par pays (k€)
+StatsExBoxCATarif = CA HT par tarif client (k€)
+StatsExBoxProduits = CA HT par tag produit (k€)
+StatsExMontantK = Montant HT (k€)
+StatsExPeriode = Périodes comparées : du %s au %s, puis du %s au %s

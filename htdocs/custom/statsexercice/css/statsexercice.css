@@ -1,0 +1,8 @@
+/* Widgets Statistiques par exercice */
+table.statsex-table { margin-top: 6px; }
+table.statsex-table td, table.statsex-table th { padding-top: 3px; padding-bottom: 3px; }
+.statsex-hausse { color: #1f7a4d; }
+.statsex-baisse { color: #b42318; }
+.statsex-periode { font-size: 0.85em; margin: 4px 0 2px; }
+.statsex-legende { font-size: 0.85em; margin: 2px 0 4px; }
+.statsex-pastille { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 4px 0 10px; vertical-align: -1px; }

@@ -1,0 +1,23 @@
+# Statistics by fiscal year
+Module500050Name = Statistics by fiscal year
+Module500050Desc = Home widgets by fiscal year: packs sold by range, turnover by country, price level and product
+StatsExDescription = Home widgets by fiscal year: packs sold by range, turnover by country, price level and product
+StatsExExercice = Fiscal year
+StatsExADate = (to date)
+StatsExMemeDate = %s same date
+StatsExAutres = Others
+StatsExSansPays = No country
+StatsExSansTarif = No price level
+StatsExNiveau = Level %s
+StatsExTarif = Price level
+StatsExLignesLibres = Lines without product
+StatsExSansTag = No tag (or free line)
+StatsExTag = Tag
+StatsExAucuneFacture = No invoice in the period
+StatsExPasDeCategorie = No pack category chosen (constant STATSEXERCICE_CATS_PACKS)
+StatsExBoxPacks = Packs sold
+StatsExBoxCAPays = Turnover by country (k€)
+StatsExBoxCATarif = Turnover by customer price level (k€)
+StatsExBoxProduits = Turnover by product tag (k€)
+StatsExMontantK = Amount excl. tax (k€)
+StatsExPeriode = Periods compared: %s to %s, then %s to %s
