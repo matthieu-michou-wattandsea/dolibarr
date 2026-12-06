@@ -43,3 +43,6 @@ LookWattAndSeaIcone_billing = Expenses (ex-Billing)
 LookWattAndSeaIcone_bank = Banks
 LookWattAndSeaIcone_accountancy = Accountancy
 LookWattAndSeaIcone_tools = Tools
+# Statut des factures sans règlement, selon l'échéance (hook LibStatut)
+LookWattAndSeaARegler = To pay
+LookWattAndSeaEnRetard = Overdue

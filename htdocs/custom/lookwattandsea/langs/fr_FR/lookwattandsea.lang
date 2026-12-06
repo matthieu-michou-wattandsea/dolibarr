@@ -43,3 +43,6 @@ LookWattAndSeaIcone_billing = Charges (ex-Facturation)
 LookWattAndSeaIcone_bank = Banques
 LookWattAndSeaIcone_accountancy = Comptabilité
 LookWattAndSeaIcone_tools = Outils
+# Statut des factures sans règlement, selon l'échéance (hook LibStatut)
+LookWattAndSeaARegler = À régler
+LookWattAndSeaEnRetard = En retard

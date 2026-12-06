@@ -656,6 +656,13 @@ html body .badge-status1, html body .badge.badge-status1 {
 	background-color: #c81a1a !important;	/* rouge : 5,8 */
 	color: #fff !important;
 }
+/* Facture sans règlement, échéance pas encore dépassée : « À régler » en orange (hook LibStatut du module) ;
+   « En retard » garde le rouge de status1 */
+html body .badge.badge-status1.lwsaregler {
+	background-color: #b45309 !important;	/* orange : 5,0 */
+	border-color: #b45309 !important;
+	color: #fff !important;
+}
 html body .badge-status6, html body .badge-status5, html body .badge-status9 {
 	color: #4a4f55 !important;	/* « Payée », « Hors achat » : gris foncé sur gris clair */
 }
@@ -992,9 +999,47 @@ canvas.lwsmer {
 	vertical-align: 1px;
 }
 <?php echo $entete; ?> div.statusref .badge-status1::before { background: #ff8a80; }
+<?php echo $entete; ?> div.statusref .badge-status1.lwsaregler::before { background: #ffb74d; }
 <?php echo $entete; ?> div.statusref .badge-status4::before { background: #a5d6a7; }
 <?php echo $entete; ?> div.statusref :is(.badge-status6, .badge-status9)::before { background: #d6dbe1; }
 <?php echo $entete; ?> div.statusref .badge-status8::before { background: #ffb74d; }
+/* Badges du bandeau en verre dépoli : flou et éclaircissement de ce qui est derrière (reflets compris) */
+<?php echo $entete; ?> div.statusref .badge, <?php echo $entete; ?> .refidno .phone-border {
+	background: rgba(255, 255, 255, .14) !important;
+	-webkit-backdrop-filter: blur(10px) saturate(1.4);
+	backdrop-filter: blur(10px) saturate(1.4);
+	border: 1px solid rgba(255, 255, 255, .45) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 10px rgba(0, 0, 0, .08);
+}
+<?php echo $entete; ?> .refidno .phone-border {
+	padding: 2px 8px;
+	border-radius: var(--lwsarrondi);
+}
+/* Documents (devis, commandes, factures…) : blocs réordonnés par le menu du module (lib/lookwattandsea.lib.php),
+   comme dans LMB : réf. en léger, nom du tiers juste dessous en plus gros, réf. client ensuite */
+<?php echo $entete; ?>:has(.lwstiers) .refid, <?php echo $entete; ?>:has(.lwstiers) .refid > span.valignmiddle:first-child {
+	font-weight: 300 !important;
+}
+<?php echo $entete; ?> .lwstiers {
+	margin: 0 0 4px;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+<?php echo $entete; ?> .lwstiers a.refurl {
+	font-weight: 600 !important;
+}
+<?php echo $entete; ?> .lwstiers a.refurl > .fas {
+	display: none;	/* le nom seul, comme dans LMB */
+}
+<?php echo $entete; ?> .lwsautres {
+	display: inline-block;
+	white-space: nowrap;	/* « (Autres propositions) » d'un bloc, même après un nom long */
+	margin-left: 10px;
+	font-size: 13px;
+	font-weight: 400;
+	opacity: .85;
+}
 <?php } ?>
 
 /* ====================================================================== */
@@ -1179,3 +1224,23 @@ html body table:is(#tablelines, .noborder) td:is(.linecoluht, .linecoluttc, .lin
 	font-feature-settings: "tnum" 1;
 }
 <?php } ?>
+
+/* ====================================================================== */
+/* Listes : nom du tiers en gras et noir, plus lisible (05/12)            */
+/* ====================================================================== */
+html body table.liste a.refurl[data-params*='"objecttype":"societe"'] {
+	color: #1f2933 !important;
+	font-weight: 700;
+}
+/* Largeurs : les filtres de date « Du » et « au » côte à côte élargissaient les colonnes de dates (250 px) ;
+   superposés, la colonne revient à la largeur d'une date. Le tiers, bridé à 125-150 px (tdoverflowmax*), prend la
+   place libérée. */
+html body tr.liste_titre_filter td div.nowrapfordate {
+	display: block;
+}
+html body tr.liste_titre_filter td div.nowrapfordate + div.nowrapfordate {
+	margin-top: 2px;
+}
+html body table.liste td:has(> a.refurl[data-params*='"objecttype":"societe"']) {
+	max-width: 320px !important;
+}

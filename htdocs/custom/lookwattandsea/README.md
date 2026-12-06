@@ -177,3 +177,32 @@ module abbes, puis `outils/modules.php commit`.
 - `div.div-table-responsive` défile de nouveau horizontalement (le CSS personnalisé y met `overflow: hidden`,
   ce qui coupait les dernières colonnes des listes larges).
 - Captures avant/après et contrôle des contrastes : `controles/look/audit/` (dossier du projet de migration).
+
+### Bandeau des documents, badges en verre, tiers des listes (06/12)
+
+- Documents (devis, commandes, factures, expéditions, réceptions…) : le cœur écrit sous la réf. « Réf. client : … »
+  puis le tiers. Le script en tête de page du menu (`lib/lookwattandsea.lib.php`) réordonne ce bloc dès que le parseur
+  l'a dépassé, donc avant le premier affichage, comme dans LMB : réf. du document en léger (300), **nom du tiers**
+  juste dessous en 22 px (`div.lwstiers`, sans pictogramme, « (Autres factures) » en petit à côté), réf. client
+  ensuite (`div.lwsrefdoc`), le reste (projet…) dessous. Rien ne change si le bloc n'a pas de tiers.
+- Statut et cadres de téléphone du bandeau en verre dépoli (`backdrop-filter: blur(10px) saturate(1.4)`, fond blanc
+  à 14 %, liseré clair).
+- Listes : lien du tiers (`a.refurl` d'objet `societe`) en gras et quasi noir (`#1f2933`).
+
+
+### Statut des factures : « À régler » ou « En retard » (06/12)
+
+Dans Dolibarr, une facture validée sans aucun règlement est « Impayée », quelle que soit son échéance. Le hook
+`LibStatut` (`class/actions_lookwattandsea.class.php`, contexte `all`) la renomme, pour les factures clients et
+fournisseurs (pas les avoirs) :
+- **À régler**, en orange (`#b45309`, classe `lwsaregler`), tant que l'échéance plus la tolérance de retard de la
+  configuration des factures n'est pas dépassée ;
+- **En retard**, en rouge (status1), ensuite : mêmes factures que le triangle d'alerte de Dolibarr.
+Sans échéance connue, et pour les autres statuts (règlement commencé, payée, abandonnée…), rien ne change.
+Le hook n'existe que si le module a été activé avec cette version (06/12) : sinon le désactiver puis le réactiver.
+
+### Largeur des colonnes des listes (06/12)
+
+Les filtres de date « Du » et « au » sont superposés (`div.nowrapfordate` en bloc) : les colonnes de dates passent
+d'environ 250 à 145 px. La cellule du tiers (`tdoverflowmax150`, `tdoverflowmax125`) peut aller jusqu'à 320 px au lieu
+d'être coupée à 125-150 px.

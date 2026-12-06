@@ -47,6 +47,9 @@ class modLookWattAndSea extends DolibarrModules
 		$this->module_parts = array(
 			'css' => array('/lookwattandsea/css/lookwattandsea.css.php'),
 			'menus' => 1,	// core/menus/standard/lookwattandsea_menu.php devient sélectionnable
+			// LibStatut (class/actions_lookwattandsea.class.php) : factures « À régler » ou « En retard » ; le statut
+			// s'affiche sur toutes sortes de pages (fiches, listes, widgets), d'où 'all'
+			'hooks' => array('data' => array('all'), 'entity' => '0'),
 		);
 
 		$this->dirs = array();

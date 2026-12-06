@@ -84,25 +84,66 @@ function lookwattandsea_print_menu($db, $atarget, $type_user, &$tabMenu, $menu_a
 	}
 	// En-tête des fiches (dol_banner_tab) au-dessus des onglets, comme dans LMB. Le cœur l'écrit dans div.tabBar, sous
 	// div.tabs : on le déplace dès que le parseur le crée (MutationObserver, avant le premier affichage, donc sans
-	// saut visible). Ses enfants, lus ensuite, s'y ajoutent normalement. Sans bandeau de titre : rien ne bouge.
+	// saut visible). Ses enfants, lus ensuite, s'y ajoutent normalement.
+	// Documents (devis, commandes, factures, expéditions…) : le cœur écrit sous la réf. « Réf. client : … », puis le
+	// tiers. Comme dans LMB, le tiers passe juste sous la réf. (en plus gros, classe lwstiers), la réf. client en
+	// dessous (lwsrefdoc). Fait dès que le parseur a dépassé ce bloc, sinon au DOMContentLoaded.
+	// Sans bandeau de titre : rien ne bouge.
 	if (getDolGlobalString('LOOKWATTANDSEA_BANDEAU_TITRE', 'mer') != 'non') {
-		print '<script nonce="'.getNonce().'">(function () {'
-			.'if (!window.MutationObserver) return;'
-			.'var o = new MutationObserver(function (lots) {'
-			.'for (var i = 0; i < lots.length; i++) for (var j = 0; j < lots[i].addedNodes.length; j++) {'
-			.'var b = lots[i].addedNodes[j];'
-			.'if (b.nodeType !== 1 || !b.classList.contains("object-banner-tab-container")) continue;'
-			.'o.disconnect();'
-			.'var barre = b.parentNode, fiche = barre && barre.parentNode;'
-			.'if (barre && barre.classList.contains("tabBar") && fiche && fiche.classList.contains("fiche")) {'
-			.'for (var t = fiche.firstElementChild; t; t = t.nextElementSibling) if (t.classList.contains("tabs")) { fiche.insertBefore(b, t); break; }'
-			.'}'
-			.'return;'
-			.'}'
-			.'});'
-			.'o.observe(document.documentElement, {childList: true, subtree: true});'
-			.'document.addEventListener("DOMContentLoaded", function () { o.disconnect(); });'
-			.'})();</script>'."\n";
+		$js = <<<'JS'
+(function () {
+	if (!window.MutationObserver) return;
+	var banniere = null, bloc = null;
+	function range(r) {
+		var tiers = null, br = null, n;
+		for (n = r.firstChild; n; n = n.nextSibling) {
+			if (n.nodeType === 1 && n.matches('a.refurl[data-params*=\'"objecttype":"societe"\']')) { tiers = n; break; }
+			if (n.nodeName === 'BR' && !br) br = n;
+		}
+		if (!tiers || !br) return;
+		var ref = document.createElement('div'), ligne = document.createElement('div'), autres = document.createElement('span');
+		ref.className = 'lwsrefdoc';
+		ligne.className = 'lwstiers';
+		autres.className = 'lwsautres';
+		while (r.firstChild !== br) ref.appendChild(r.firstChild);
+		r.removeChild(br);
+		ligne.appendChild(tiers);
+		while (r.firstChild && r.firstChild.nodeName !== 'BR') autres.appendChild(r.firstChild);
+		if (r.firstChild) r.removeChild(r.firstChild);
+		if (autres.textContent.trim() !== '') ligne.appendChild(autres);
+		r.insertBefore(ref, r.firstChild);
+		r.insertBefore(ligne, ref);
+	}
+	var o = new MutationObserver(function (lots) {
+		for (var i = 0; i < lots.length; i++) for (var j = 0; j < lots[i].addedNodes.length; j++) {
+			var n = lots[i].addedNodes[j];
+			if (!banniere) {
+				if (n.nodeType !== 1 || !n.classList.contains('object-banner-tab-container')) continue;
+				banniere = n;
+				var barre = n.parentNode, fiche = barre && barre.parentNode;
+				if (barre && barre.classList.contains('tabBar') && fiche && fiche.classList.contains('fiche')) {
+					for (var t = fiche.firstElementChild; t; t = t.nextElementSibling) if (t.classList.contains('tabs')) { fiche.insertBefore(n, t); break; }
+				}
+				continue;
+			}
+			if (!bloc) bloc = banniere.querySelector('div.refidno');
+			// Le parseur a dépassé le bloc : il est complet
+			if (bloc && n !== bloc && !bloc.contains(n) && (bloc.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+				o.disconnect();
+				range(bloc);
+				return;
+			}
+		}
+	});
+	o.observe(document.documentElement, {childList: true, subtree: true});
+	document.addEventListener('DOMContentLoaded', function () {
+		o.disconnect();
+		var r = document.querySelector('div.object-banner-tab-container div.refidno');
+		if (r && !r.querySelector('.lwstiers')) range(r);
+	});
+})();
+JS;
+		print '<script nonce="'.getNonce().'">'.$js.'</script>'."\n";
 	}
 	// Reflets du bandeau (js/mer.js) : chargé ici plutôt que par module_parts['js'], qui demanderait de réactiver le module
 	if (in_array(getDolGlobalString('LOOKWATTANDSEA_BANDEAU_TITRE', 'mer'), array('mer', 'piscine', 'sable'))) {
