@@ -259,7 +259,9 @@ class Receptions extends DolibarrApi
 				$receptionline->eatby = $line['eatby'] ?? null;
 				$receptionline->sellby = $line['sellby'] ?? null;
 				$receptionline->cost_price = $line['cost_price'] ?? null;
-				$receptionline->status = $line['status'] ?? null;
+				// Same default as Reception::addline() and CommandeFournisseur::dispatchProduct(): a line counts as received
+				// (supplier order tab badge) unless dispatch lines need a manual check (SUPPLIER_ORDER_USE_DISPATCH_STATUS)
+				$receptionline->status = $line['status'] ?? (getDolGlobalString('SUPPLIER_ORDER_USE_DISPATCH_STATUS') ? 0 : 1);
 
 				$lines[] = $receptionline;
 			}
