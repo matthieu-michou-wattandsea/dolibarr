@@ -780,8 +780,26 @@ canvas.lwsmer {
 	height: 100%;
 	z-index: -1;
 	pointer-events: none;
-	opacity: .14;
+	opacity: .24;
 	mix-blend-mode: screen;
+}
+<?php } elseif (in_array($bandeautitre, array('piscine', 'sable'))) { ?>
+/* Piscine (--lwsmer: 2) et sable (3) : js/mer.js peint tout le fond, mosaïque turquoise ou sable blanc ridé sous une
+   eau de lagon, éclairé par les reflets. Sans WebGL : le dégradé ci-dessous (blanc sur #0e7c96 : contraste 4,8 ;
+   lagon : turquoise #10808c en haut, 4,5 ; sable #8f8c78 en bas, 3,4). */
+<?php echo $sel(''); ?> {
+	--lwsmer: <?php echo $bandeautitre == 'sable' ? 3 : 2; ?>;
+	background: <?php echo $bandeautitre == 'sable' ? 'linear-gradient(180deg, #10808c 0%, #4a8377 55%, #8f8c78 100%)' : 'linear-gradient(172deg, #1a8fa8 0%, #0e7c96 38%, #0b6a80 100%)'; ?>;
+	text-shadow: 0 1px 3px rgba(0, 35, 45, .5);	/* lisibilité sur les joints et les reflets */
+}
+canvas.lwsmer {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	z-index: -1;
+	pointer-events: none;
 }
 <?php } ?>
 

@@ -105,7 +105,7 @@ function lookwattandsea_print_menu($db, $atarget, $type_user, &$tabMenu, $menu_a
 			.'})();</script>'."\n";
 	}
 	// Reflets du bandeau (js/mer.js) : chargé ici plutôt que par module_parts['js'], qui demanderait de réactiver le module
-	if (getDolGlobalString('LOOKWATTANDSEA_BANDEAU_TITRE', 'mer') == 'mer') {
+	if (in_array(getDolGlobalString('LOOKWATTANDSEA_BANDEAU_TITRE', 'mer'), array('mer', 'piscine', 'sable'))) {
 		print '<script nonce="'.getNonce().'" src="'.dol_buildpath('/lookwattandsea/js/mer.js', 1).'?v='.getDolGlobalInt('MAIN_IHM_PARAMS_REV').'" defer></script>'."\n";
 	}
 

@@ -114,13 +114,23 @@ Le bandeau bleu de LMB, d'un bord à l'autre, sous le menu :
   avant le premier affichage et sans saut visible ; ses enfants, lus ensuite, s'y ajoutent normalement. Sans
   javascript, il reste sous les onglets avec la même apparence.
 
-Valeurs : `mer` (défaut), `uni`, `non` (titres de Dolibarr). Pour `mer`, les reflets de la surface sur le sable sont
-calculés dans un `<canvas>` WebGL par `js/mer.js`, sans image : bruit de Worley animé (arêtes entre cellules dont
-les centres oscillent), coordonnées ondulées, deux couches. Rendu à demi-résolution, 30 images/s au plus, blanc à
-14 % en `screen` sur le bleu. Image fixe si le système demande moins d'animations ; arrêt hors de l'écran ou onglet
+Valeurs : `mer` (défaut), `piscine`, `sable`, `uni`, `non` (titres de Dolibarr). Pour `mer`, les reflets de la surface sur le sable sont
+calculés dans un `<canvas>` WebGL par `js/mer.js`, sans image : de vraies caustiques. La surface est une somme de 8
+houles ; un maillage de la surface est projeté sur le fond selon la pente de l'eau (réfraction) et chaque triangle
+brille en proportion inverse de sa surface projetée (1 / déterminant de la jacobienne, exact à partir des dérivées
+secondes des houles), en mélange additif ; un second passage retranche le niveau moyen. D'où les lignes fines et
+les nœuds lumineux des fonds de piscine. Réglages en tête du script (`TAILLE` des cellules, `VITESSE`, `FOCALE`, `GAIN`, `SEUIL`). Rendu à demi-résolution, 30 images/s au plus, blanc à
+24 % en `screen` sur le bleu. Image fixe si le système demande moins d'animations ; arrêt hors de l'écran ou onglet
 caché ; sans WebGL, dégradé seul. Le script est chargé par le menu du module (avec le nonce de Dolibarr), pas par
 `module_parts['js']` : aucune réactivation nécessaire. Il ne traite que les éléments auxquels le CSS donne
-`--lwsmer: 1`.
+`--lwsmer` : 1 pour `mer`, 2 pour `piscine`, 3 pour `sable`. En `piscine`, le canvas peint tout le fond, à pleine résolution :
+mosaïque turquoise (carreaux de 22 px, teintes inégales, joints clairs ondulés par la réfraction), multipliée par
+la lumière des caustiques (mélange `ONE, SRC_COLOR`) ; sans WebGL, dégradé turquoise (blanc sur `#0e7c96` : 4,8). `sable` : même principe sur un sable
+blanc vu sous une eau de lagon, ridé par le courant (crêtes sinueuses d'amplitude inégale tous les `RIDES` = 56 px,
+profil dissymétrique, éclairage de biais, grain). Couleurs d'après une photo sous-marine : sable beige au
+premier plan (bas du bandeau), vert d'eau puis turquoise au loin (haut), où le relief s'efface et les reflets
+faiblissent (`lointain`) ; reflets d'un blanc légèrement doré, ajoutés au fond (mélange `ONE, CONSTANT_COLOR`) au lieu
+d'être teintés par lui. Rides larges (`RIDES` = 64 px), relief doux.
 
 Pour aller d'un bord à l'autre, le module fixe les marges de `div.fiche` (`--lwsmg` / `--lwsmd` : 44 et 38 px,
 12 px sous 1180 px). Le CSS personnalisé met `.valignmiddle` à `padding-top: 0 !important` et `.refidpadding > span` à

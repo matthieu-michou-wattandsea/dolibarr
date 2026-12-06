@@ -93,7 +93,7 @@ if ($action == 'update') {
 		dolibarr_del_const($db, 'LOOKWATTANDSEA_DENSITE', $conf->entity);
 	}
 	$bandeautitre = GETPOST('LOOKWATTANDSEA_BANDEAU_TITRE', 'aZ09');
-	if (in_array($bandeautitre, array('uni', 'non'))) {
+	if (in_array($bandeautitre, array('piscine', 'sable', 'uni', 'non'))) {
 		$erreur += (dolibarr_set_const($db, 'LOOKWATTANDSEA_BANDEAU_TITRE', $bandeautitre, 'chaine', 0, '', $conf->entity) < 0);
 	} else {
 		dolibarr_del_const($db, 'LOOKWATTANDSEA_BANDEAU_TITRE', $conf->entity);
@@ -158,7 +158,7 @@ foreach (array('compact' => 'LookWattAndSeaDensiteCompact', 'normal' => 'LookWat
 }
 print '</select></td></tr>';
 print '<tr class="oddeven"><td>'.$langs->trans('LookWattAndSeaBandeauTitre').'</td><td><select name="LOOKWATTANDSEA_BANDEAU_TITRE" class="flat">';
-foreach (array('mer' => 'LookWattAndSeaBandeauTitreMer', 'uni' => 'LookWattAndSeaBandeauTitreUni', 'non' => 'LookWattAndSeaBandeauTitreNon') as $code => $libelle) {
+foreach (array('mer' => 'LookWattAndSeaBandeauTitreMer', 'piscine' => 'LookWattAndSeaBandeauTitrePiscine', 'sable' => 'LookWattAndSeaBandeauTitreSable', 'uni' => 'LookWattAndSeaBandeauTitreUni', 'non' => 'LookWattAndSeaBandeauTitreNon') as $code => $libelle) {
 	print '<option value="'.$code.'"'.(getDolGlobalString('LOOKWATTANDSEA_BANDEAU_TITRE', 'mer') == $code ? ' selected' : '').'>'.$langs->trans($libelle).'</option>';
 }
 print '</select></td></tr>';
