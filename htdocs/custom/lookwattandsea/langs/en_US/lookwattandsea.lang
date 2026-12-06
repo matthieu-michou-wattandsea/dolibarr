@@ -46,3 +46,8 @@ LookWattAndSeaIcone_tools = Tools
 # Statut des factures sans règlement, selon l'échéance (hook LibStatut)
 LookWattAndSeaARegler = To pay
 LookWattAndSeaEnRetard = Overdue
+# Accueil : vignettes du tableau de bord
+LookWattAndSeaDevisClients = Customer quotes
+LookWattAndSeaDevisFournisseurs = Supplier quotes
+LookWattAndSeaCommandesClients = Customer orders
+LookWattAndSeaFacturesClients = Customer invoices

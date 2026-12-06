@@ -14,6 +14,10 @@
  * dans LMB, une facture sans aucun règlement devient « À régler » (orange) tant que son échéance, plus la tolérance
  * réglée dans la configuration des factures, n'est pas dépassée, et « En retard » (rouge) ensuite. Les autres statuts
  * (brouillon, règlement commencé, payée, abandonnée…) et les avoirs ne changent pas ; sans échéance connue non plus.
+ *
+ * addOpenElementsDashboardGroup : sur l'accueil, les vignettes « Propositions commerciales », « Commandes » et « Factures »
+ * deviennent « Devis clients », « Commandes clients » et « Factures clients », et les propositions fournisseurs « Devis
+ * fournisseurs », comme dans LMB (les libellés globaux ne changent pas).
  */
 class ActionsLookwattandsea
 {
@@ -21,6 +25,8 @@ class ActionsLookwattandsea
 	public $db;
 	/** @var string */
 	public $resprints = '';
+	/** @var array<string,mixed> Résultat des hooks, fusionné dans resArray */
+	public $results = array();
 	/** @var string[] */
 	public $errors = array();
 
@@ -77,5 +83,32 @@ class ActionsLookwattandsea
 		$this->resprints = dolGetStatus($libelle, $libelle, '', 'status1', (int) $parameters['mode'], '', $paramsBadge);
 		$hookmanager->resPrint = $this->resprints;
 		return 1;
+	}
+
+	/**
+	 * Accueil : titre des vignettes des commandes et factures clients.
+	 *
+	 * @param array<string,mixed> $parameters  'dashboardgroup' : groupes du tableau de bord (index.php)
+	 * @param object              $object      Inutilisé
+	 * @param string              $action      Action
+	 * @param HookManager         $hookmanager Gestionnaire de hooks (results fusionné dans les groupes)
+	 * @return int 0 = groupes du cœur complétés par resArray
+	 */
+	public function addOpenElementsDashboardGroup($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs;
+
+		$langs->load('lookwattandsea@lookwattandsea');
+		$titres = array('propal' => 'LookWattAndSeaDevisClients', 'commande' => 'LookWattAndSeaCommandesClients', 'facture' => 'LookWattAndSeaFacturesClients',
+			'supplier_proposal' => 'LookWattAndSeaDevisFournisseurs');
+		$res = array();
+		foreach ($titres as $cle => $titre) {
+			if (!empty($parameters['dashboardgroup'][$cle])) {
+				$res[$cle] = $parameters['dashboardgroup'][$cle];
+				$res[$cle]['groupName'] = $titre;	// traduit par index.php
+			}
+		}
+		$this->results = $res;
+		return 0;
 	}
 }

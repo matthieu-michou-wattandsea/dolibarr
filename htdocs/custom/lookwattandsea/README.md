@@ -211,3 +211,11 @@ d'être coupée à 125-150 px.
 
 eldy demande `font-stretch: condensed` dans les infobulles (`div.ui-tooltip.mytooltip`). Sans effet avec les polices
 système, il condensait vraiment l'Open Sans du module, qui a un axe de largeur (75 à 100 %) : remis à `normal`.
+
+### Vignettes de l'accueil (06/12)
+
+Hook `addOpenElementsDashboardGroup` (`class/actions_lookwattandsea.class.php`) : les vignettes du tableau de bord
+s'appellent « Devis clients », « Commandes clients », « Factures clients » et « Devis fournisseurs » (au lieu de
+« Propositions commerciales », « Commandes », « Factures »…), comme dans LMB. Les libellés globaux
+(`Proposals`, `Orders`, `Invoices`) ne changent pas ailleurs. Le hook renvoie ses groupes par `$this->results`,
+fusionné par le cœur dans les groupes du tableau de bord.
