@@ -219,7 +219,10 @@ jQuery(function ($) {
 	public function printFieldListWhere($parameters, &$object, &$action, $hookmanager)
 	{
 		$this->resprints = '';
+		// Le même hook sert aussi aux statistiques de Product (type_element, sans alias p) : la requête de la liste seule
 		if (!in_array('productservicelist', explode(':', $parameters['context'] ?? ''))
+			|| !empty($parameters['type_element'])
+			|| substr($_SERVER['PHP_SELF'] ?? '', -strlen('/product/list.php')) !== '/product/list.php'
 			|| !getDolGlobalString('LOOKWATTANDSEA_MASQUER_OBSOLETES', '1')) {
 			return 0;
 		}
