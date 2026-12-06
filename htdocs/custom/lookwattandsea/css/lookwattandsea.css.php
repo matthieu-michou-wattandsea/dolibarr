@@ -171,6 +171,7 @@ if ($palette == 'ios') {
 		'vert' => '#34c759', 'orange' => '#ff9500', 'rouge' => '#ff3b30', 'jaune' => '#ffcc00', 'sarcelle' => '#30b0c7',
 		'indigo' => '#5856d6', 'violet' => '#af52de', 'brun' => '#a2845e', 'menthe' => '#00c7be',
 		'orangetexte' => '#2b1d05',
+		'orangetuile' => '#dd7a00',	// texte des tuiles orange : plus foncé que l'icône, texte foncé lisible (5,4)
 		// pastilles du bandeau (fond sombre) : teintes du mode sombre d'iOS
 		'pastillerouge' => '#ff453a', 'pastilleorange' => '#ff9f0a', 'pastillevert' => '#30d158', 'pastillegris' => '#d1d1d6',
 	);
@@ -181,7 +182,7 @@ if ($palette == 'ios') {
 		'pair' => '#fafbfc', 'survol' => '#eef3fa', 'coche' => '#e6eef9', 'gris' => '#6b7c93', 'grisclair' => '#d6dbe1',
 		'vert' => '#5c9e33', 'orange' => '#f2ae43', 'rouge' => '#db524a', 'jaune' => '#bc9526', 'sarcelle' => '#03b19a',
 		'indigo' => '#6c6aa8', 'violet' => '#906080', 'brun' => '#79633f', 'menthe' => '#3bbfa8',
-		'orangetexte' => '#2b1d05',
+		'orangetexte' => '#2b1d05', 'orangetuile' => '#f2ae43',
 		'pastillerouge' => '#ff8a80', 'pastilleorange' => '#ffb74d', 'pastillevert' => '#a5d6a7', 'pastillegris' => '#d6dbe1',
 	);
 }
@@ -829,15 +830,25 @@ body:has(div.lwsbarre) :is(div.tabBar, div.fiche) > div.object-banner-tab-contai
 body:has(div.lwsbarre) div.fiche > div.object-banner-tab-container {
 	margin-bottom: 0;
 }
+/* Accueil : les tuiles posées sur le bandeau, d'un bord à l'autre (06/12) */
+body:has(div.lwsbarre) div.fiche div.opened-dash-board-wrap {
+	margin: 0 calc(-1 * var(--lwsmd)) 25px calc(-1 * var(--lwsmg));
+	padding: 28px var(--lwsmd) 14px var(--lwsmg);
+}
+/* le <br> qu'index.php met avant les tuiles laissait une bande grise sous le menu */
+body:has(div.lwsbarre) div.fiche > br:first-child:has(+ div.fichecenter > div.opened-dash-board-wrap) {
+	display: none;
+}
 
 <?php
 // Les deux sélecteurs du bandeau, réutilisés ci-dessous
 $titrepage = 'body:has(div.lwsbarre) div.fiche:not(:has(> div.tabs)) > table.table-fiche-title:first-of-type:has(.pictotitle):not(.titleforhome),'
 	.'body:has(div.lwsbarre) div.fiche:not(:has(> div.tabs)) > form:first-of-type > table.table-fiche-title:first-of-type:has(.pictotitle):not(.titleforhome)';
 $entete = 'body:has(div.lwsbarre) :is(div.tabBar, div.fiche) > div.object-banner-tab-container';
-$sel = function ($suffixe) use ($titrepage, $entete) {
+$tuiles = 'body:has(div.lwsbarre) div.fiche div.opened-dash-board-wrap';	// tuiles de l'accueil (06/12)
+$sel = function ($suffixe) use ($titrepage, $entete, $tuiles) {
 	$out = array();
-	foreach (explode(',', $titrepage.','.$entete) as $s) {
+	foreach (explode(',', $titrepage.','.$entete.','.$tuiles) as $s) {
 		$out[] = $s.$suffixe;
 	}
 	return implode(",\n", $out);
@@ -1223,7 +1234,7 @@ html body .info-box:has(> .info-box-icon.bg-infobox-reception) {
 html body .info-box:has(> .info-box-icon.bg-infobox-facture),
 html body .info-box:has(> .info-box-icon.bg-infobox-invoice_supplier) {
 	--lwstuile: <?php echo $c['orange']; ?>;
-	--lwstuilefonce: <?php echo $c['orange']; ?>;
+	--lwstuilefonce: <?php echo $c['orangetuile']; ?>;
 	--lwstuiletexte: <?php echo $c['orangetexte']; ?>;
 	--lwstuilebadge: rgba(0, 0, 0, .16);
 }
@@ -1248,7 +1259,7 @@ html body .info-box.info-box-weather-level0, html body .info-box.info-box-weathe
 }
 html body .info-box.info-box-weather-level2 {
 	--lwstuile: <?php echo $c['orange']; ?>;
-	--lwstuilefonce: <?php echo $c['orange']; ?>;
+	--lwstuilefonce: <?php echo $c['orangetuile']; ?>;
 	--lwstuiletexte: <?php echo $c['orangetexte']; ?>;
 	--lwstuilebadge: rgba(0, 0, 0, .16);
 }

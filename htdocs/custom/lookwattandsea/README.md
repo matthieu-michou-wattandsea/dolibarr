@@ -242,3 +242,8 @@ s'appellent « Devis clients », « Commandes clients », « Factures clients »
 « Propositions commerciales », « Commandes », « Factures »…), comme dans LMB. Les libellés globaux
 (`Proposals`, `Orders`, `Invoices`) ne changent pas ailleurs. Le hook renvoie ses groupes par `$this->results`,
 fusionné par le cœur dans les groupes du tableau de bord.
+
+### Bandeau sous les tuiles de l'accueil (06/12)
+Les tuiles de l'accueil (`div.opened-dash-board-wrap`) sont posées sur le bandeau bleu, d'un bord à l'autre, avec les
+mêmes reflets que les titres (`$tuiles` dans le CSS, ajouté aux éléments animés par `js/mer.js`). Le `<br>` qu'index.php
+met avant les tuiles est masqué, pour que le bandeau touche le menu.

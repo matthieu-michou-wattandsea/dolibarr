@@ -361,7 +361,7 @@
 	}
 
 	function demarre() {
-		var candidats = document.querySelectorAll('table.table-fiche-title, div.object-banner-tab-container');
+		var candidats = document.querySelectorAll('table.table-fiche-title, div.object-banner-tab-container, div.opened-dash-board-wrap');
 		for (var i = 0; i < candidats.length; i++) {
 			var mode = getComputedStyle(candidats[i]).getPropertyValue('--lwsmer').trim();
 			if (MODES[mode]) {
