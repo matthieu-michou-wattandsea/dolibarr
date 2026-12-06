@@ -111,4 +111,95 @@ class ActionsLookwattandsea
 		$this->results = $res;
 		return 0;
 	}
+
+	/**
+	 * Configuration > Widgets (admin/boxes.php) : rangement des widgets par glisser-déposer. Pour chaque page d'accueil,
+	 * deux colonnes (gauche = box_order « A », droite = « B ») triables et reliées ; chaque dépôt enregistre l'ordre par
+	 * défaut (fk_user = 0) par ajax/boxes_order.php. Les utilisateurs qui ont réarrangé leur propre accueil gardent leur ordre.
+	 *
+	 * @param array<string,mixed> $parameters  Paramètres (zone)
+	 * @param CommonObject|null   $object      Objet
+	 * @param string              $action      Action
+	 * @param HookManager         $hookmanager Gestionnaire de hooks
+	 * @return int
+	 */
+	public function printCommonFooter($parameters, &$object, &$action, $hookmanager)
+	{
+		global $conf, $langs, $user;
+
+		if (($parameters['zone'] ?? '') !== 'private' || empty($user->admin) || empty($conf->use_javascript_ajax)
+			|| !preg_match('/\/admin\/boxes\.php$/', $_SERVER['PHP_SELF'] ?? '')) {
+			return 0;
+		}
+		require_once DOL_DOCUMENT_ROOT.'/core/class/infobox.class.php';
+		$langs->loadLangs(array('boxes', 'admin', 'lookwattandsea@lookwattandsea'));
+		$pages = InfoBox::getListOfPagesForBoxes();
+		$colonnes = array();
+		foreach (InfoBox::listBoxes($this->db, 'activated', -1, null) as $box) {
+			// widget d'un module externe : charger son fichier de traductions (« module@module »), sinon le libellé reste un code
+			if (preg_match('/^\/([^\/]+)\/core\/boxes\//', (string) $box->sourcefile, $m)) {
+				$langs->load($m[1].'@'.$m[1]);
+			}
+			$c = (strtoupper(substr((string) $box->box_order, 0, 1)) === 'B') ? 'B' : 'A';
+			$colonnes[(int) $box->position][$c][] = array((int) $box->rowid, $langs->transnoentitiesnoconv($box->boxlabel), (string) $box->box_order);
+		}
+		if (!$colonnes) {
+			return 0;
+		}
+		ksort($colonnes);
+		$html = '<div id="lwsboxes" class="lwsboxes"><h3>'.dol_escape_htmltag($langs->trans('LookWattAndSeaBoxesTitre')).'</h3>';
+		$html .= '<div class="opacitymedium">'.dol_escape_htmltag($langs->trans('LookWattAndSeaBoxesAide')).'</div>';
+		foreach ($colonnes as $pos => $cols) {
+			$html .= '<div class="lwsboxes-page" data-position="'.$pos.'"><div class="lwsboxes-titre">'
+				.dol_escape_htmltag($langs->trans($pages[$pos] ?? ('Position '.$pos))).' <span class="lwsboxes-etat"></span></div>';
+			foreach (array('A' => 'LookWattAndSeaBoxesGauche', 'B' => 'LookWattAndSeaBoxesDroite') as $c => $lib) {
+				$items = $cols[$c] ?? array();
+				usort($items, function ($a, $b) {
+					return strcmp($a[2], $b[2]);
+				});
+				$html .= '<div class="lwsboxes-col"><div class="opacitymedium small">'.dol_escape_htmltag($langs->trans($lib)).'</div><ul class="lwsboxes-liste" data-col="'.$c.'">';
+				foreach ($items as $it) {
+					$html .= '<li data-rowid="'.$it[0].'"><span class="fas fa-grip-vertical opacitymedium"></span> '.dol_escape_htmltag($it[1]).'</li>';
+				}
+				$html .= '</ul></div>';
+			}
+			$html .= '</div>';
+		}
+		$html .= '</div>';
+
+		print '<style>
+.lwsboxes { margin: 1em 0 2em; } .lwsboxes h3 { margin: 0 0 .3em; }
+.lwsboxes-page { margin-top: 1em; padding: .6em; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+.lwsboxes-titre { font-weight: bold; margin-bottom: .4em; } .lwsboxes-etat { font-weight: normal; margin-left: 1em; }
+.lwsboxes-col { float: left; width: 48%; margin-right: 2%; }
+.lwsboxes-liste { list-style: none; margin: .3em 0 0; padding: 4px; min-height: 2.6em; background: #f6f6f6; border-radius: 6px; }
+.lwsboxes-liste li { padding: .45em .6em; margin: 3px 0; background: #fff; border: 1px solid #ddd; border-radius: 5px; cursor: move; }
+.lwsboxes-liste li.ui-sortable-helper { box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.lwsboxes-place { height: 2.2em; margin: 3px 0; border: 2px dashed #aaa; border-radius: 5px; background: #fffbe6; }
+</style>'."\n";
+		print '<script nonce="'.getNonce().'">
+jQuery(function ($) {
+	var panneau = $('.json_encode($html).');
+	var cible = $("table.tagtable.liste").first().closest(".div-table-responsive-no-min, .div-table-responsive");
+	if (cible.length) { cible.before(panneau); } else { $("#id-right .fiche, .fiche").first().prepend(panneau); }
+	panneau.find(".lwsboxes-page").each(function () {
+		var page = $(this);
+		page.find(".lwsboxes-liste").sortable({
+			connectWith: page.find(".lwsboxes-liste"), placeholder: "lwsboxes-place", tolerance: "pointer",
+			stop: function () {
+				var data = {token: '.json_encode(newToken()).', position: page.data("position")};
+				page.find(".lwsboxes-liste").each(function () {
+					data[$(this).data("col")] = $(this).children("li").map(function () { return $(this).data("rowid"); }).get().join(",");
+				});
+				var etat = page.find(".lwsboxes-etat").text('.json_encode($langs->transnoentitiesnoconv('LookWattAndSeaBoxesEnCours')).');
+				$.post('.json_encode(dol_buildpath('/lookwattandsea/ajax/boxes_order.php', 1)).', data).done(function (r) {
+					etat.text(r && r.ok ? '.json_encode($langs->transnoentitiesnoconv('LookWattAndSeaBoxesEnregistre')).' : '.json_encode($langs->transnoentitiesnoconv('Error')).' + " " + (r && r.erreur ? r.erreur : ""));
+				}).fail(function () { etat.text('.json_encode($langs->transnoentitiesnoconv('Error')).'); });
+			}
+		}).disableSelection();
+	});
+});
+</script>'."\n";
+		return 0;
+	}
 }
