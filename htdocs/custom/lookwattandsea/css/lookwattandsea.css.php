@@ -1252,6 +1252,14 @@ html body .info-box:has(> .info-box-icon.bg-infobox-holiday) {
 	--lwstuile: <?php echo $palette == 'ios' ? $c['brun'] : 'var(--lwsprimaire)'; ?>;
 	--lwstuilefonce: <?php echo $palette == 'ios' ? $c['brunfonce'] : 'var(--lwsprimairefonce)'; ?>;
 }
+/* Configuration > Modules (vue en tuiles) : module désactivé en gris, activé dans la couleur du module (08/12) */
+html body .info-box.info-box-module:not(:has(.info-box-module-enabled)) {
+	--lwstuile: <?php echo $c['gris']; ?>;
+	--lwstuilefonce: <?php echo $c['grisfonce']; ?>;
+}
+html body .info-box.info-box-module:not(:has(.info-box-module-enabled)) .fa-toggle-off {	/* interrupteur « éteint » lisible sur le gris */
+	color: rgba(255, 255, 255, .8) !important;
+}
 /* Vue globale (météo) : vert, orange ou rouge selon le retard */
 html body .info-box.info-box-weather-level0, html body .info-box.info-box-weather-level1 {
 	--lwstuile: <?php echo $palette == 'ios' ? $c['vert'] : '#03b19a'; ?>;

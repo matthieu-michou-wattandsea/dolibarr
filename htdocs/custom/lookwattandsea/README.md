@@ -247,3 +247,8 @@ fusionné par le cœur dans les groupes du tableau de bord.
 Les tuiles de l'accueil (`div.opened-dash-board-wrap`) sont posées sur le bandeau bleu, d'un bord à l'autre, avec les
 mêmes reflets que les titres (`$tuiles` dans le CSS, ajouté aux éléments animés par `js/mer.js`). Le `<br>` qu'index.php
 met avant les tuiles est masqué, pour que le bandeau touche le menu.
+
+### Configuration > Modules (08/12)
+Dans la vue en tuiles, un module désactivé (sans `info-box-module-enabled`) est en gris (`gris` / `grisfonce` de la
+palette, comme la tuile Fabrication de l'accueil), un module activé dans la couleur principale. L'interrupteur « éteint »
+passe en blanc à 80 % pour rester visible sur le gris.
