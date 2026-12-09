@@ -234,6 +234,9 @@ d'être coupée à 125-150 px.
 
 eldy demande `font-stretch: condensed` dans les infobulles (`div.ui-tooltip.mytooltip`). Sans effet avec les polices
 système, il condensait vraiment l'Open Sans du module, qui a un axe de largeur (75 à 100 %) : remis à `normal`.
+eldy leur impose aussi `min-width: 550px` (09/12) : une infobulle de texte simple (« Cloner », « Fusionner tiers »)
+se limite maintenant à son texte, avec moins de marge ; celles des objets (picto, image, tableau, `<u>`, `<div>`)
+gardent la largeur d'eldy.
 
 ### Vignettes de l'accueil (06/12)
 
@@ -252,3 +255,8 @@ met avant les tuiles est masqué, pour que le bandeau touche le menu.
 Dans la vue en tuiles, un module désactivé (sans `info-box-module-enabled`) est en gris (`gris` / `grisfonce` de la
 palette, comme la tuile Fabrication de l'accueil), un module activé dans la couleur principale. L'interrupteur « éteint »
 passe en blanc à 80 % pour rester visible sur le gris.
+
+### Boutons Fusionner / Supprimer (09/12)
+Le texte d'un bouton (`span.textbutton`) prend le fond et la couleur du bouton : il n'apparaît plus en bloc bleu sur
+les boutons gris. Les boutons destructifs (`butActionDanger`, `butActionDelete`) passent du gris du CSS personnalisé,
+qui faisait bouton désactivé, au style « destructif » iOS : `rougefonce` sur fond `rouge` à 13 % (contraste 4,5).

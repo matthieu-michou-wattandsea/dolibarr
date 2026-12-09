@@ -715,9 +715,19 @@ html body .butAction, html body .butActionDelete, html body .butActionRefused,
 html body #mainbody input.button, html body #mainbody a.button {
 	border-radius: var(--lwsarrondi) !important;
 }
-html body .butAction, html body a.butAction, html body .butAction span.textbutton {
+html body .butAction, html body a.butAction {
 	background-color: var(--lwsprimairefonce);
 	color: #fff !important;
+}
+html body .butAction span.textbutton {	/* le texte prend le fond du bouton (sinon bloc bleu sur les boutons gris) */
+	background-color: transparent !important;
+	color: inherit !important;
+}
+/* Fusionner, Supprimer : rouge sur fond rosé (bouton « destructif » iOS) au lieu du gris, qui fait bouton désactivé */
+html body .butActionDanger.butActionDanger, html body .butActionDelete.butActionDelete,
+html body .buttonDanger.buttonDanger, html body .buttonDelete.buttonDelete {
+	background: color-mix(in srgb, <?php echo $c['rouge']; ?> 13%, #fff) !important;
+	color: <?php echo $c['rougefonce']; ?> !important;
 }
 html body .butActionRefused span.textbutton {	/* bouton désactivé : reste lisible */
 	color: <?php echo $c['texte2']; ?> !important;
@@ -1356,6 +1366,12 @@ html body table.liste td:has(> a.refurl[data-params*='"objecttype":"societe"']) 
    l'Open Sans du module a un axe de largeur (75 à 100 %) : le texte devenait très serré. Largeur normale. */
 html body div.ui-tooltip.mytooltip {
 	font-stretch: normal;
+}
+/* eldy impose 550 px de large à toutes les infobulles : une infobulle de texte simple (« Cloner », « Fusionner
+   tiers ») se limite à son texte ; celles des objets (picto, référence, montants…) gardent la largeur d'eldy. */
+html body div.ui-tooltip.mytooltip:not(:has(.ui-tooltip-content :is(img, table, u, div, span[class*="fa-"]))) {
+	min-width: 0;
+	padding: 8px 14px;
 }
 
 <?php
